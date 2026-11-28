@@ -18,6 +18,7 @@ export const handleAddTrezorAccounts = unavailable;
 export const handleGetTrezorDevices = unavailable;
 export const ensureTrezorSigningSession = unavailable;
 export const signAndBroadcastTrezorTransaction = unavailable;
+export const signPreparedTrezorTransaction = unavailable;
 export const signTrezorSignatureRequest = unavailable;
 export const signTrezorTypedDataForAccount = unavailable;
 

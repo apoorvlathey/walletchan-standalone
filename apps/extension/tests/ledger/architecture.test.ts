@@ -163,6 +163,7 @@ test("Ledger requests remain reviewable and immutable until hardware approval", 
     signatureScreen,
     status,
     sharedStatus,
+    actionNotice,
   ] = await Promise.all([
       source("src/chrome/ledger/transactionExecution.ts"),
       source("src/chrome/ledger/signatureConfirmation.ts"),
@@ -180,6 +181,7 @@ test("Ledger requests remain reviewable and immutable until hardware approval", 
       source(
         "src/components/HardwareWallet/HardwareWalletSigningStatus.tsx",
       ),
+      source("src/components/TransactionConfirmation/TransactionActionNotice.tsx"),
     ]);
 
   const txSigning = transaction.indexOf("const signerInput =");
@@ -195,7 +197,7 @@ test("Ledger requests remain reviewable and immutable until hardware approval", 
   assert.ok(txRemoval > txSigning);
   assert.ok(signatureSigning >= 0);
   assert.ok(signatureRemoval > signatureSigning);
-  assert.match(txUi, /isReadOnly=\{isLedgerWaiting \|\| !!replacement\}/);
+  assert.match(txUi, /isReadOnly=\{isLedgerWaiting \|\| actions\.isRetrying \|\| !!replacement\}/);
   assert.match(txUi, /waitingForLedger=\{isLedgerWaiting\}/);
   assert.doesNotMatch(txUi, /isBackDisabled=\{isLedgerWaiting\}/);
   assert.match(
@@ -206,10 +208,11 @@ test("Ledger requests remain reviewable and immutable until hardware approval", 
     txUi,
     /requestState=\{isLedgerWaiting \? "ready" : actions\.state\}/,
   );
-  assert.match(
-    txUi,
-    /actions\.state === "error" &&[\s\S]+accountType !== "ledger" &&[\s\S]+accountType !== "trezor"/,
-  );
+  assert.match(txUi, /<TransactionActionNotice/);
+  assert.match(actionNotice, /actions\.state === "error" && !!actions\.error/);
+  assert.match(actionNotice, /<RequestRetryNotice/);
+  assert.match(actionNotice, /accountType === "ledger" \|\| accountType === "trezor"/);
+  assert.match(actionNotice, /active=\{hardwareWaiting\}/);
   assert.match(signatureUi, /loadingText=\{isLedgerWaiting \? "Waiting"/);
   assert.match(
     signatureUi,

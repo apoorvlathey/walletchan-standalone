@@ -186,25 +186,24 @@ export function composeAccountRoutes(pending: PendingResolutionComposition) {
     handleGetTrezorDevices,
   });
 
-  const routeBackgroundSecretManagementMessage =
-    createBackgroundSecretManagementMessageRouter({
-      isTrustedWalletUiSender,
-      generateNewMnemonic,
-      handleRevealSeedPhrase,
-      handleRevealPrivateKey,
-      runPendingRequestResolution: pending.runPendingRequestResolution,
-      pendingResolutionConflict: pending.pendingResolutionConflict,
-      getPendingSignatureRequestById,
-      getAccountById,
-      handleConfirmSignatureRequestBankr,
-      handleConfirmSignatureRequest,
-      handleConfirmLedgerSignatureRequest,
-      handleConfirmTrezorSignatureRequest,
-      readLocalStorage: (key) => chrome.storage.local.get(key),
-      writeResultToStorage,
-      handleConfirmErc7715PermissionRequest,
-      handleRejectErc7715PermissionRequest,
-    });
+  const routeBackgroundSecretManagementMessage = createBackgroundSecretManagementMessageRouter({
+    isTrustedWalletUiSender,
+    generateNewMnemonic,
+    handleRevealSeedPhrase,
+    handleRevealPrivateKey,
+    runPendingRequestResolution: pending.runPendingRequestResolution,
+    pendingResolutionConflict: pending.pendingResolutionConflict,
+    getPendingSignatureRequestById,
+    getAccountById,
+    handleConfirmSignatureRequestBankr,
+    handleConfirmSignatureRequest,
+    handleConfirmLedgerSignatureRequest,
+    handleConfirmTrezorSignatureRequest,
+    readLocalStorage: (key) => chrome.storage.local.get(key),
+    writeResultToStorage,
+    handleConfirmErc7715PermissionRequest,
+    handleRejectErc7715PermissionRequest,
+  });
 
   return {
     routeBackgroundSafeBunkerMessage,

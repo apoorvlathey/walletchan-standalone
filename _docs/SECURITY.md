@@ -3385,7 +3385,10 @@ Reads check these against public envelope indexes and verify the encrypted share
 account ID/address against the signature reference/owner index. Ciphertext movement between rows fails integrity checks.
 No returned signature, private key, seed, device/path binding, API credential or
 session token is added to history. Message content itself can be sensitive.
-Maximum plaintext entry size is 768 KiB (within the vault decrypt bound); encrypted
+History-only AES-GCM reads/writes allow at most 2 MiB plaintext, accommodating
+the provider character limit even for UTF-8 Unicode. Existing small records stay
+readable in the same envelope; shared secret/vault decryption retains its 1 MiB
+ciphertext bound. Oversized or tampered history fails closed. Encrypted
 rows plus shared metadata have a 25 MiB / 10,000-signature retention budget with visible prune accounting.
 
 Generic release preserves the wallet-secret lock, pinned account/hardware,

@@ -82,7 +82,7 @@ test("every documented core scenario is accepted as reload-stable URL state", ()
     home: ["backup-pending", "default", "portfolio-loading", "portfolio-empty", "portfolio-error", "portfolio-debt", "portfolio-debt-only", "private", "private-ready", "stress", "safe-account", "safe-no-owner"],
     unlock: ["pending-requests", "pending-safe-request", "empty", "invalid-password", "submitting", "success", "biometric-configured"],
     tx: ["default", "increase-allowance", "loading", "simulation-error", "malformed-disabled", "legacy-approval-dirty", "stress", "impersonator-disabled", "readme-review", "readme-fees-usdc"],
-    signature: ["safe-no-owner", "personal-sign", "typed-data-long", "safe-warnings", "safe-no-warnings", "siwe-blocked", "submitting", "impersonator-disabled"],
+    signature: ["safe-no-owner", "personal-sign", "typed-data-long", "cow-sell", "cow-buy", "cow-partial", "cow-zero-receiver", "cow-spoof", "safe-warnings", "safe-no-warnings", "siwe-blocked", "submitting", "impersonator-disabled"],
     portfolio: ["populated", "loading", "empty", "error", "stress", "activity-selected"],
     swap: ["default", "portfolio-loading", "portfolio-error", "quoted", "price-impact-warning", "high-price-impact", "extreme-price-impact", "bridge-quoted", "disabled"],
     shield: [

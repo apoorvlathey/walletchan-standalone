@@ -4,6 +4,8 @@
 - `types.ts`: versioned public entries and encrypted database envelopes.
 - `schema.ts`: additive signature-store/index creation during the shared v4 upgrade.
 - `database.ts`: IndexedDB signature/account stores, idempotent writes, retention and reset.
+- `encryption.ts`: history-only bounded AES-GCM reads/writes with a 2 MiB
+  plaintext ceiling; shared secret decryption bounds remain unchanged.
 - `repository.ts`: unlocked-session encryption/decryption, row identity binding and notifications.
 - `export.ts`: validated filters and explicit transaction/Safe export projections.
 
@@ -23,8 +25,9 @@ Release authority is checked again after durable recording; denied releases remo
 the provisional row. Signing/authorization is distinct from delivery or execution.
 
 The store retains at most 10,000 entries / 25 MiB of encrypted envelopes, with
-768 KiB maximum plaintext per entry. The budget counts shared metadata once. Oldest entries are removed first; orphan
-account metadata is deleted atomically on pruning, discard and clear. State
+2 MiB maximum plaintext per entry, covering the provider character limit in UTF-8.
+Existing ciphertext remains readable without a migration. The budget counts
+shared metadata once. Oldest entries are removed first; orphan account metadata is deleted atomically on pruning, discard and clear. State
 retains recording start and prune count. Explicit clear preserves coverage state;
 wallet reset clears all three signature stores. Transaction history clearing does not touch these
 stores. Password changes rewrap the same general vault key and need no history rewrite.
@@ -36,7 +39,7 @@ EIP-7702 authorization signatures remain represented by transaction history,
 not duplicate message rows. Remote agent operations created outside WalletChan
 are not observable here. No previous off-chain signatures can be backfilled.
 
-Tests: history encryption/database/export tests and the all-signer signature
+Tests: `tests/signatureHistory/` encryption/database/export tests and the all-signer signature
 confirmation regression. Real Ledger/Trezor signing still requires device QA.
 
 The v4 database upgrade creates the account store. Local development records

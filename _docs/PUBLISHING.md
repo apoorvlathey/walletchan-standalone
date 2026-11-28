@@ -312,23 +312,28 @@ Use a disposable browser profile with synthetic accounts. Never delete credentia
 or vault keys from a real wallet to simulate an older version: doing so can
 remove the only wrapper that recovers its keys.
 
-Build the released `v4.1.0` source in a separate temporary directory, and build
-the candidate normally with `pnpm build:extension`. Then run:
+Extract the released `v4.2.0` Chrome ZIP in a separate temporary directory (or
+build that tag), and build the candidate normally with `pnpm build:extension`.
+Then run:
 
 ```bash
-EXTENSION_QA_BASELINE_BUILD=/absolute/path/to/v4.1.0/apps/extension/build \
+EXTENSION_QA_BASELINE_BUILD=/absolute/path/to/v4.2.0/build \
   pnpm --filter @walletchan/extension qa:extension:upgrade
 ```
 
 The runner creates encrypted records through the released background handlers,
 then updates a copy of that extension in the same Chromium profile and origin.
-Only the temporary candidate copy receives a synthetic version bump and an
-update-event observer; repository manifests and the user's browser are untouched.
+The temporary copies share a disposable public identity key; only the candidate
+copy receives a synthetic version bump and an update-event observer. Repository
+manifests and the user's browser are untouched.
 It checks the actual update lifecycle, repeats a restart and update hook,
 verifies local/sync records and IndexedDB history, and exercises master/agent unlock, local signing,
 master-only recovery, and an existing pending request returning after unlock.
-Both explicit Never and 15-minute auto-lock settings are covered. Public Ledger/Safe metadata is preserved; this is not a hardware or
-Safe execution test. Bankr ownership verification uses a local fixture signer.
+Both explicit Never and 15-minute auto-lock settings, full-size Unicode personal
+messages, and the exact intended Base/Sepolia/Tempo default-RPC replacements are
+covered; custom endpoints and all other settings must remain equal. Set
+`EXTENSION_QA_BASELINE_VERSION` explicitly when testing an older release. Public
+Ledger/Safe metadata is preserved; this is not a hardware or Safe execution test. Bankr ownership verification uses a local fixture signer.
 All profiles are removed in `finally`; no transaction is broadcast.
 
 Frozen older vault/passkey fixtures and migration tests additionally cover legacy

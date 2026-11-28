@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { IDBFactory, IDBKeyRange, IDBObjectStore } from "fake-indexeddb";
+import { IDBFactory, IDBKeyRange } from "fake-indexeddb";
 import { createServer } from "vite";
 import { hashMessage } from "viem";
 import { createChromeStorageHarness } from "../helpers/chromeStorageHarness";
@@ -156,6 +156,12 @@ test("signed history encrypts, filters, deduplicates, bounds, exports and resets
         type: "privateKey",
       },
     );
+    // Accepted Unicode can exceed the shared secret decoder's 1 MiB bound.
+    const unicode = { ...entry, id: "unicode", payload: "漢".repeat(524_000) };
+    const unicodeStored = await repository.prepareSignatureHistory(unicode);
+    await repository.commitSignatureHistory(unicodeStored);
+    assert.deepEqual((await repository.getSignatureHistory()).entries.find((item: any) => item.id === "unicode"), unicode);
+    await repository.discardSignatureHistory(unicode.id);
     const altered = { ...stored, id: "moved" };
     await database.putStoredSignature(altered);
     await assert.rejects(repository.getSignatureHistory(), /integrity/);

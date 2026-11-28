@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { Buffer } from "node:buffer";
 import test from "node:test";
+import { IDBFactory, IDBKeyRange } from "fake-indexeddb";
 import { recoverMessageAddress, stringToHex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 
@@ -26,6 +27,9 @@ function flipBase64Byte(value: string): string {
 }
 
 test("Never-mode passkey sessions reopen every routine wallet path without persisting wallet secrets", async (t) => {
+  const originalIdb = globalThis.indexedDB;
+  const originalRange = globalThis.IDBKeyRange;
+  Object.assign(globalThis, { indexedDB: new IDBFactory(), IDBKeyRange });
   const chromeHarness = createChromeStorageHarness({
     sync: { autoLockTimeout: 0 },
   });
@@ -462,6 +466,7 @@ test("Never-mode passkey sessions reopen every routine wallet path without persi
   } finally {
     globalThis.fetch = originalFetch;
     chromeHarness.restore();
+    Object.assign(globalThis, { indexedDB: originalIdb, IDBKeyRange: originalRange });
   }
 });
 

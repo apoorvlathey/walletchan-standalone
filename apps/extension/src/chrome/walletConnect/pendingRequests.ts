@@ -150,10 +150,7 @@ export async function createPendingTransactionRequest(
     .sendMessage({ type: "newPendingTxRequest", txRequest: pendingRequest })
     .catch(() => {});
   await openExtensionPopup().catch((error) => {
-    console.warn(
-      "[WalletConnect] Failed to open transaction confirmation",
-      error,
-    );
+    console.warn("[WalletConnect] Failed to open transaction confirmation", error);
   });
 }
 
@@ -168,10 +165,7 @@ export async function createPendingSignatureRequest(
   assertSupportedSignatureMethod(method);
 
   const params = [...requestParams];
-  if (
-    method === "eth_signTypedData_v3" ||
-    method === "eth_signTypedData_v4"
-  ) {
+  if (method === "eth_signTypedData_v3" || method === "eth_signTypedData_v4") {
     const validation = validateEIP712TypedData(method, params[1]);
     if (!validation.valid) {
       throw new Error(
@@ -237,9 +231,6 @@ export async function createPendingSignatureRequest(
     })
     .catch(() => {});
   await openExtensionPopup().catch((error) => {
-    console.warn(
-      "[WalletConnect] Failed to open signature confirmation",
-      error,
-    );
+    console.warn("[WalletConnect] Failed to open signature confirmation", error);
   });
 }
