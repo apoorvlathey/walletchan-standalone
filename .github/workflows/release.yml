@@ -1,6 +1,12 @@
 name: Release
 
 on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to build and publish without moving it
+        required: true
+        type: string
   push:
     tags:
       - "v*"
@@ -8,12 +14,17 @@ on:
 jobs:
   release:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
     permissions:
       contents: write
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -33,14 +44,27 @@ jobs:
 
       - name: Extract release changelog
         env:
-          RELEASE_TAG: ${{ github.ref_name }}
           RELEASE_VERSION: ${{ steps.version.outputs.version }}
         run: |
           test "$RELEASE_TAG" = "v$RELEASE_VERSION"
+          test "$(git rev-parse HEAD)" = "$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")"
           node .github/scripts/release-notes.mjs "$RELEASE_TAG" > "$RUNNER_TEMP/release-notes.md"
 
+      - name: Install Anvil for disposable-chain tests
+        uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1
+        with:
+          version: v1.5.1
+          cache: false
+
+      - name: Install Chromium for browser regressions
+        run: pnpm --filter @walletchan/extension exec playwright install --with-deps chromium
+
       - name: Run extension security tests
+        timeout-minutes: 20
         run: pnpm --filter @walletchan/extension test:security
+
+      - name: Verify pristine release source
+        run: test -z "$(git status --porcelain)"
 
       - name: Create Chrome zip
         run: pnpm zip
@@ -51,6 +75,9 @@ jobs:
       - name: Create Release
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: ${{ env.RELEASE_TAG }}
+          fail_on_unmatched_files: true
           files: |
             apps/extension/zip/walletchan-v${{ steps.version.outputs.version }}.zip
             apps/extension/zip/walletchan-firefox-v${{ steps.version.outputs.version }}.zip

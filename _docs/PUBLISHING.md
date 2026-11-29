@@ -124,6 +124,19 @@ Users can download the zip from GitHub Releases and load it as an unpacked exten
 
 Once approved, **CWS users** receive the update.
 
+### Retry an existing tag
+
+The Release workflow also supports `workflow_dispatch` with an existing `tag`
+(such as `v4.3.0`). Dispatch it from `master` to use current CI tooling while
+checking out and building the unchanged tagged source. The workflow verifies
+the tag/version and commit, installs pinned Anvil and Playwright Chromium, runs
+the full security suite, and requires a clean checkout before packaging. Do not
+move a released tag to repair CI.
+
+```bash
+gh workflow run release.yml --ref master -f tag=v4.3.0
+```
+
 ### Manual release (optional)
 
 The one-off `Recover v4.1.0 release` workflow builds the original Chrome release
