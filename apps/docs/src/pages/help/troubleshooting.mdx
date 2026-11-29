@@ -1,6 +1,6 @@
 ---
 title: Troubleshoot WalletChan
-description: Fix unlock, account, balance, RPC, Ledger, pending transaction, swap, bridge, WalletConnect, Safe, Shield, and WalletChan Browser problems.
+description: Fix unlock, account, balance, RPC, Ledger, Trezor, Bunker, pending transaction, swap, bridge, WalletConnect, Safe, Shield, and WalletChan Browser problems.
 searchPriority: 9
 outline: 3
 ---
@@ -83,7 +83,7 @@ View-only cannot sign outside an explicit development impersonation RPC.
 ## Transaction is pending
 
 Open Activity and inspect nonce, fee, account type, and stage. For eligible
-private-key/seed/Ledger native-gas transactions, use Speed Up or Cancel. Do not
+private-key/seed/Ledger/Trezor native-gas transactions, use Speed Up or Cancel. Do not
 submit unrelated duplicate transactions with random nonces.
 
 ## Transaction failed
@@ -100,8 +100,8 @@ The nonce is fixed and cannot be edited in replacement review.
 ## Swap will not quote
 
 Check chain/token support, account type, amount, balance, liquidity, token
-metadata, RPC health, slippage, and quote service. Ledger should use a swap
-dapp because the built-in shortcut is disabled for Ledger.
+metadata, RPC health, slippage, and quote service. Ledger and Trezor should use a swap dapp because the built-in shortcut is
+unavailable for those accounts.
 
 ## Swap asks me to acknowledge price impact again
 
@@ -164,9 +164,37 @@ custom settings are invalid.
 
 ## Last resort
 
-Before reset, back up every private key, seed phrase, Ledger recovery, Safe
-owner, Bankr account access, and Shield phrase. A reset cannot cancel onchain
+Before reset, back up every private key, seed phrase, hardware-wallet recovery, Safe
+owner, Bunker source phrase, Bankr account access, and Shield phrase. A reset cannot cancel onchain
 work or recover an unbacked secret.
+
+## Trezor approval is missing, busy or uses the wrong wallet
+
+Use Chromium and follow Suite Web/Desktop prompts. Select the same standard or
+hidden wallet and derivation scheme used when importing. Finish or close an old
+Suite approval before retrying a timed-out operation. Never enter a device
+recovery phrase into WalletChan. See [Trezor connection and signing](/accounts/trezor).
+
+## Transaction review needs Retry
+
+**Retry** refreshes a still-pending review after an RPC error; it does not
+submit. If another surface resolved the request, inspect Activity first.
+Fullscreen reviews return to Activity when their request completes.
+
+## Bunker needs status checking or owner recovery
+
+Use **Check status** before repeating an uncertain action. A missing gas-service
+response is not a cancellation. Signed operations retain their evidence until
+settlement or verified expiry; restarting or clearing ordinary Activity does
+not revoke them. A reverted transaction can leave the owner exposed. Follow
+[owner rotation and recovery](/accounts/safe-bunker) with the original phrase
+and retain this installation while resolving the operation.
+
+## Signed-message history is unavailable
+
+Unlock and retry the history read. Password changes preserve history, but full
+reset removes it. Empty history can mean the selected account/network has no
+recorded messages, or older messages predate recording. See [Activity coverage](/wallet/activity).
 
 ## Related guides
 

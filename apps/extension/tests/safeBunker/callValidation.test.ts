@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { assertBunkerCalls, BunkerCallValidationError, BUNKER_CALLDATA_HEX_LIMIT } from "../../src/chrome/safeBunker/callValidation";
 import { decodeBunkerState } from "../../src/chrome/safeBunker/stateCodec";
+import { normalizeBunkerIngressBatch } from "../../src/chrome/safeBunker/ingress";
+import type { SafeBunkerAccount } from "../../src/chrome/types";
+import type { WalletSendCallsParams } from "../../src/chrome/erc5792Types";
 
 const address = `0x${"11".repeat(20)}`;
 const call = { to: address, value: "0", data: "0x", operation: 0 };
@@ -9,6 +12,18 @@ const state = { version: 2, chainId: 8453, chainName: "Base", seedGroupId: "grou
   plan: { address, initializer: "0x", salt: "0", fromBlock: "0" }, activated: true, archived: false,
   ownerIndex: 0, nextIndex: 1, exposureUnknown: false, usedOwners: [], defaultPayer: null, recovery: null,
   operations: [{ id: "request", kind: "transaction", state: "queued", createdAt: 1, calls: [call], routes: [{ kind: "wallet", origin: "WalletChan", requestId: "request" }] }] };
+
+test("Bunker batch extraction preserves exact sender, chain, capability and value gates", () => {
+  const account = { type: "safeBunker", address, chainId: 8453 } as SafeBunkerAccount;
+  const params: WalletSendCallsParams = { version: "2.0.0", chainId: "0x2105", from: address,
+    calls: [{ to: address, value: "0x10", data: "0xabcd" }] };
+  assert.deepEqual(normalizeBunkerIngressBatch(account, params), [{ ...call, value: "16", data: "0xabcd" }]);
+  assert.throws(() => normalizeBunkerIngressBatch(account, { ...params, chainId: "0x1" }), /chain or sender/);
+  assert.throws(() => normalizeBunkerIngressBatch(account, { ...params, from: `0x${"22".repeat(20)}` }), /chain or sender/);
+  assert.throws(() => normalizeBunkerIngressBatch(account, { ...params, calls: [{ value: "0x0" }] }), /call sender/);
+  assert.throws(() => normalizeBunkerIngressBatch(account, { ...params, capabilities: { unsupported: { optional: false } } }), /capability/);
+  assert.doesNotThrow(() => normalizeBunkerIngressBatch(account, { ...params, capabilities: { unsupported: { optional: true } } }));
+});
 
 test("unsigned and persisted calls share the exact aggregate calldata boundary", () => {
   const calls = [{ ...call, data: `0x${"ab".repeat((BUNKER_CALLDATA_HEX_LIMIT - 2) / 2)}` }];

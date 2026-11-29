@@ -212,7 +212,7 @@ Database `walletchan-history` version 4 is the authoritative transaction-history
 | Store | Shape | Retention |
 | --- | --- | --- |
 | `transactions` | Compact `CompletedTransaction` plus lowercase `ownerAddress` and byte accounting. Settled `tx.data` is removed; `calldataSelector` may remain. Asset arrays are headers only. | Up to 1,000 settled rows per account/network and 50 MiB total; processing/pending recovery rows are exempt. |
-| `signatures` | Public ID/account-reference/owner/time/byte indexes plus AES-GCM encrypted signature content referencing shared account metadata. No returned signature bytes. | 10,000 rows / 25 MiB; oldest first; 768 KiB plaintext per row. |
+| `signatures` | Public ID/account-reference/owner/time/byte indexes plus AES-GCM encrypted signature content referencing shared account metadata. No returned signature bytes. | 10,000 rows / 25 MiB; oldest first; 2 MiB plaintext per row, with a history-only bounded decoder; shared secret bounds are unchanged. |
 | `signatureAccounts` | Account ID key plus encrypted `{id,address,type}` metadata and byte accounting, stored once per signing account. | Counted once in the 25 MiB signature budget; deleted atomically when no signature references it. |
 | `signatureState` | Recording start timestamp and cumulative retention prune count. | Explicit clear preserves state; wallet reset clears it. |
 | `assetTransfers` | One ERC-20 or NFT transfer per row keyed by transaction/leg/index. NFT rows contain only contract, token ID, standard, amount, direction, and counterparty. | Removed atomically with the owning transaction. |

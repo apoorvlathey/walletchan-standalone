@@ -1,0 +1,149 @@
+---
+title: Safe Bunker accounts
+description: Create or restore a Safe Bunker, review owner rotation, choose a gas payer, and recover pending transactions with your original seed phrase.
+searchPriority: 8
+outline: 3
+---
+
+# Safe Bunker accounts
+
+A Safe Bunker keeps the same account address on its network while WalletChan
+replaces its signing owner as part of each successful transaction. Its owners
+come from your original 12-word seed phrase. The Bunker is a Safe contract
+account with one current owner; it is separate from an imported
+[Safe multisig](/accounts/safe).
+
+You can use one phrase for regular seed accounts and Bunkers on several
+networks. Each network has its own Bunker address and owner sequence. Check the
+network as well as the address before receiving assets.
+
+## Create a Bunker
+
+1. Open **Add account** and choose **Safe Bunker**.
+2. Read the introduction and select **Proceed**.
+3. Under **Select seed phrase**, choose a saved phrase, or select
+   **Create or import a seed phrase**. You can create a phrase without adding a
+   regular signing account.
+4. Under **Deploy on**, choose a network and wait for the Safe address and gas
+   estimate.
+5. Under **Pay for deployment using**, choose an eligible private-key,
+   seed-phrase, Ledger or Trezor account with native currency on that network.
+6. Review the fee and select **Deploy**.
+
+The deployment appears in Activity. If it is still pending, open
+**Account settings → View deployment** and use **Check deployment**. Wait for
+three confirmations. **Retry exact deployment** retries the same signed
+transaction; it does not create another Bunker.
+
+Bunkers require compatible Safe infrastructure on the selected network. A
+network appearing in your wallet does not guarantee deployment is available.
+ZKsync Era is excluded. If a network check fails, use **Retry** or check the
+[configured RPC](/settings/networks-and-rpcs).
+
+## Restore an existing Bunker
+
+In an existing wallet, select the original phrase under **Safe Bunker**, then
+choose **Find already deployed Bunkers**. Select the discovered networks and
+choose **Add selected accounts**. Adding an already deployed Bunker does not
+submit a deployment transaction.
+
+During initial setup, choose **Import or connect → Import → Safe Bunker**.
+Enter the original phrase, set the wallet password, wait for discovery, select
+networks and choose **Import selected Bunkers**. This path restores Bunkers
+without adding a regular EOA account or deploying a new contract.
+
+A failed network check is not the same as finding no Bunkers. Use **Retry** for
+failed checks. If some imports succeed before another fails, keep them and use
+**Continue with imported accounts** or retry the remaining networks.
+
+## Send, swap and approve dapp transactions
+
+A Bunker can send native currency or tokens, submit supported contract calls,
+and review supported dapp batches on its bound network. Connect it through the
+[injected provider or WalletConnect](/dapps/connect). It can also use
+[same-network swaps](/wallet/swap-and-bridge) and the wallet's
+[staking flow on Base](/wallet/staking). In-wallet bridging is unavailable.
+
+Review the requesting app, calls, estimated asset changes, fees, and the old
+and new signing owners. Successful execution performs the reviewed calls and
+owner change together. The Bunker address stays the same. The gas payer does
+not become the Bunker owner.
+
+Requests appear in **Pending requests**. Finish earlier requests before later
+ones. You can reject unsigned requests. A restored
+swap needs a new price-impact acknowledgement; an expired quote may need
+**Retry**, and an older request without refresh details must be recreated.
+
+**MAX** sends may reserve funds for gas and reduce the transfer amount. Review
+the final amount before confirming.
+
+## Choose who pays gas
+
+For transactions after deployment, **Gas payer** offers two paths:
+
+- **This Bunker** pays its own native gas or uses an available supported fee
+  token. This depends on the gas service and a sufficient balance. Review the
+  maximum fee and any token approval.
+- An eligible private-key, seed-phrase, Ledger or Trezor account pays native
+  gas on the same network. Bankr, view-only and other contract accounts cannot
+  act as the external gas payer.
+
+You can save a payer using **set default payer for future**. Hardware payers
+still require device approval. See [gas and fees](/transactions/gas-and-fees).
+
+Bunker execution requires a master session. An
+[agent password](/security/agent-password) cannot authorize Bunker transactions,
+owner rotation or recovery.
+
+## Check a pending or failed transaction
+
+Reopen Activity or the request and use **Check status**. A missing service
+response does not prove that nothing was submitted. If **Retry exact
+transaction** appears, it retries the existing signed transaction.
+
+A signed request cannot be treated as safely cancelled. A request signed but
+not submitted may need **Check status** until its expiry is verified before
+you can create a replacement. Avoid submitting the same action again elsewhere
+while its result is uncertain.
+
+A reverted transaction may spend gas without changing the owner. WalletChan
+shows an owner-exposure warning. Review another transaction with its owner
+change, or open **Account settings → Rotate owner**.
+
+## Rotate the owner and protect recovery
+
+Use **Rotate owner → Review rotation** to prepare an owner-only transaction.
+Choose a gas payer and review it before signing. If an owner scan is needed,
+use **Continue recovery scan**. Recovery may require a completed rotation
+before normal spending resumes.
+
+Rotation does not cancel earlier signed transactions that can still execute.
+External Safe tools can also submit transactions without WalletChan's rotation
+policy. Owner rotation is not a guarantee against every attack or a claim of
+post-quantum security.
+
+Back up the original phrase using [seed-phrase backup guidance](/security/backups).
+**Account settings → Reveal recovery phrase** is master-only. Individual Bunker
+owner keys are not revealed. Keep the original installation while resolving
+pending or uncertain transactions: rediscovery cannot reconstruct signatures
+that were created but never included onchain.
+
+## Remove a Bunker
+
+**Account settings → Remove account** requires the backup warnings and final
+confirmation. Resolve pending requests and signed transactions first. You cannot
+remove the wallet's last account. Removing the last account using a phrase also
+removes that phrase from local storage.
+
+Removal does not revoke onchain ownership or erase ordinary Activity history.
+Clearing Activity does not clear the operational records needed to resolve a
+signed transaction.
+
+## Unsupported actions
+
+Bunkers cannot sign plain messages or typed data, use delegated permissions or
+EOA delegation, deploy contracts through normal transaction prompts, use force
+inclusion, or use Shield. Use an eligible account for those actions. Supported
+dapp batches do not imply that every batching feature or contract operation is
+available; Bunker calls cannot change protected Safe authority outside the
+reviewed owner rotation.

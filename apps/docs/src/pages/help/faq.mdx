@@ -1,6 +1,6 @@
 ---
 title: WalletChan frequently asked questions
-description: Answers about WalletChan accounts, recovery, dapps, transactions, gas, swaps, bridges, Privacy Shield, Safe, Ledger, networks, and agent access.
+description: Answers about WalletChan accounts, recovery, dapps, transactions, gas, swaps, bridges, Privacy Shield, Safe, Bunker, Ledger, Trezor, networks, and agent access.
 searchPriority: 10
 outline: 3
 ---
@@ -12,14 +12,16 @@ outline: 3
 ### Is WalletChan self-custodial?
 
 It depends on the account. Private-key and seed accounts sign locally;
-Ledger keeps keys on hardware; Safe authority is shared by its onchain owners.
+Ledger and Trezor keep keys on hardware; Safe authority follows its onchain owners.
+Safe Bunker derives rotating owners locally from its source phrase.
 View-only stores no signing secret. Bankr signs remotely through Bankr. Read
 [Account types](/accounts/account-types) instead of applying one custody label
-to all six models.
+to every model.
 
 ### What account types does WalletChan support?
 
-Private key, seed phrase, Ledger, view-only, Safe multisig, and optional Bankr
+Private key, seed phrase, Ledger, Trezor, view-only, Safe multisig, Safe Bunker,
+and optional Bankr
 remote signing.
 [Compare their behavior](/reference/account-behavior).
 
@@ -33,7 +35,8 @@ control the corresponding funds.
 ### Can WalletChan recover a lost password, seed phrase, or private key?
 
 WalletChan cannot email or reconstruct one. Recovery depends on a valid backup,
-an authorized existing session, Ledger recovery, enough Safe owners, or Bankr
+an authorized existing session, hardware-wallet recovery, enough Safe owners,
+a Bunker source phrase, or Bankr
 account access. A destructive reset does not recover funds.
 
 ### Why is an account missing after I import my seed phrase?
@@ -44,7 +47,7 @@ standard EVM path `m/44'/60'/0'/0/N`.
 
 ### Can I reveal a private key or seed phrase with an agent password?
 
-No. Reveal requires an explicit master password. Ledger keys can never be
+No. Reveal requires an explicit master password. Ledger and Trezor keys can never be
 revealed by WalletChan.
 
 ### Is the Shield recovery phrase the same as my wallet seed phrase?
@@ -105,7 +108,7 @@ Safe proposal awaiting approval. Open Activity for the exact stage.
 
 ### How do I speed up or cancel a transaction?
 
-Open an eligible pending private-key, seed-phrase, or Ledger native-gas
+Open an eligible pending private-key, seed-phrase, Ledger or Trezor native-gas
 transaction and choose **Speed Up** or **Cancel**. Both use the same nonce and a
 higher fee. Safe, view-only, fee-token, force-inclusion, and Bankr paths are
 not eligible.
@@ -123,8 +126,8 @@ would leave no fee for the transfer.
 ### Can I pay gas with USDC or another token?
 
 On eligible chains and account/delegate states, yes. The picker displays the
-current supported tokens and a bounded quote. Ledger and view-only cannot use
-token-paid gas, and native gas remains the fallback.
+current supported tokens and a bounded quote. Ledger, Trezor and view-only cannot use token-paid gas. Bunkers have their own
+self-paid gas route; see [Bunker gas choices](/accounts/safe-bunker#choose-who-pays-gas).
 
 ### What does Reset Nonce Cache do?
 
@@ -167,7 +170,7 @@ not a zero balance.
 
 Check account type, supported chain/token, balance, liquidity, RPC health,
 token metadata, and quote service. The built-in shortcut does not currently
-support Ledger; use a swap dapp and approve its ordinary transaction on-device.
+support Ledger or Trezor; use a swap dapp and approve its ordinary transaction on-device.
 
 ### What is slippage?
 
@@ -251,7 +254,7 @@ Settings.
 
 It can authorize ordinary eligible transactions/signatures but cannot reveal
 secrets, change accounts/credentials/factors, grant new reusable authority,
-operate privacy authority, or reset. Ledger still asks for physical approval.
+operate privacy authority, or reset. Ledger and Trezor still ask for device approval. Bunker actions remain master-only.
 
 ### What is the difference between WalletChan RPC and MCP?
 
@@ -264,3 +267,49 @@ separate local packages, not hidden extension screens.
 
 Yes. Use **Settings → Sounds** and **Settings → Security → Auto-Lock**. Manual
 Lock is always available from Home.
+
+## Trezor, Bunker and recorded messages
+
+### Can I use Trezor without installing Suite Desktop?
+
+Yes. WalletChan uses Suite Web or Suite Desktop for device approval in Chromium.
+The keys remain on the device. See [Trezor setup](/accounts/trezor).
+
+### Why does my Trezor show different addresses or reject the signer?
+
+Choose the original standard or hidden wallet in Suite and the original
+derivation scheme. A different passphrase selects different addresses.
+[Review hidden-wallet selection](/accounts/trezor#standard-and-hidden-wallets)
+and Trezor's [passphrase-wallet guidance](https://trezor.io/guides/trezor-suite/using-a-passphrase-wallet-in-trezor-suite).
+
+### What is a Safe Bunker, and does rotation change my address?
+
+A Bunker is a chain-bound Safe with one rotating owner derived from your source
+phrase. Successful WalletChan transactions change the owner while the Bunker
+address stays the same on that network. Other networks have different Bunker
+addresses. See [Bunker setup and recovery](/accounts/safe-bunker).
+
+### Can a Bunker pay its own gas or be restored from a phrase?
+
+After deployment, **This Bunker** can use native currency or an available
+supported fee token. Initial deployment needs an eligible external native-gas
+payer. The original source phrase can discover existing Bunkers, but cannot
+recreate signatures that never landed; retain the current installation while
+resolving signed operations. See [Bunker recovery](/accounts/safe-bunker).
+
+### Where are my signed messages, and why are older ones missing?
+
+Open Activity options and choose **Signatures**. Recording starts with this
+update and covers signing through WalletChan. Older offchain signatures and
+external Bankr activity are not backfilled. [Read or export activity](/wallet/activity).
+
+### Does clearing a signature record revoke it?
+
+No. Clearing only removes the local record. Revoke any granted onchain
+authority through its own supported controls. See [Data and privacy](/settings/data-and-history).
+
+### What does ENS address updated mean?
+
+Indexed address records for the entered ENS name changed within the last 30
+days. It is a reason to verify the full recipient address, not proof of an
+attack. No notice does not prove safety. See [Send's ENS advisory](/wallet/send#ens-address-updated-notice).

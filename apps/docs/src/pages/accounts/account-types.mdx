@@ -1,6 +1,6 @@
 ---
 title: WalletChan account types
-description: Compare WalletChan account types, including private key, seed phrase, Ledger, view-only, Safe multisig, and Bankr, with custody and signing differences.
+description: Compare WalletChan account types, including private key, seed phrase, Ledger, Trezor, view-only, Safe multisig, Safe Bunker, and Bankr, with custody and signing differences.
 searchPriority: 9
 outline: 3
 ---
@@ -17,8 +17,10 @@ requirement for using WalletChan.
 | Private key | Locally inside WalletChan | Yes | The imported private key |
 | Seed phrase | Locally from the selected derived account | Yes | The seed phrase |
 | Ledger | On the connected hardware device | Yes | Ledger device and Ledger recovery phrase |
+| Trezor | On the connected hardware device through Trezor Suite | Yes | Trezor recovery phrase and any passphrase |
 | View-only | Nowhere | No | No signing secret is stored |
 | Safe multisig | Through Safe proposal/owner approvals | Yes, after the Safe threshold is met | Safe owners and Safe configuration |
+| Safe Bunker | Locally derived rotating owner of a Safe account | Transactions with master authorization | Original source seed phrase and unresolved-operation records |
 | Bankr | Bankr API | Yes, on supported networks/actions | Bankr account access and WalletChan password |
 
 ## Private key
@@ -39,6 +41,12 @@ Best when you want hardware-enforced signing. WalletChan stores public account
 metadata and derivation information; the private key stays on the Ledger. See
 [Ledger accounts](/accounts/ledger).
 
+## Trezor
+
+Connect through Trezor Suite Web or Suite Desktop in Chromium. Select addresses
+and approve supported transactions and messages on the device. WalletChan never
+imports the device secret. See [Trezor accounts](/accounts/trezor).
+
 ## View-only
 
 Best for watching a treasury, public figure, contract, or another wallet you do
@@ -52,6 +60,13 @@ Best for shared control. WalletChan verifies Safe ownership on supported
 networks, imports the Safe, shows proposals, and lets eligible owner accounts
 propose, approve, or execute according to threshold. See
 [Safe multisig accounts](/accounts/safe).
+
+## Safe Bunker
+
+Create or restore a chain-bound Safe account from a saved seed phrase. WalletChan
+rotates its owner during transactions; the account address stays the same on
+that chain. Bunker actions require a master session. See
+[Safe Bunker accounts](/accounts/safe-bunker).
 
 ## Bankr
 

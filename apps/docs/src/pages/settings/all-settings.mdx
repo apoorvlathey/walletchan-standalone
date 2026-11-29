@@ -17,7 +17,7 @@ descriptions, and terms such as “nonce,” “passkey,” “RPC,” or “cle
   reveal eligible local secrets, configure smart-account delegation, inspect
   delegated permissions, or remove the account.
 - Reorder accounts from the account picker when no search filter is active.
-- Add private-key, seed-phrase, Ledger, view-only, Safe, or optional Bankr
+- Add private-key, seed-phrase, Ledger, Trezor, view-only, Safe, Safe Bunker or optional Bankr
   accounts.
 
 See [Manage accounts](/accounts/manage).
@@ -103,12 +103,19 @@ See [Networks and RPCs](/settings/networks-and-rpcs).
 
 This destination is Chromium-only.
 
-## Data
+## Data and privacy
 
-### Clear Transaction History
+### Activity History
 
-Load record counts, choose one/many/all accounts, and confirm deletion. An
-empty-history state is shown when there is nothing to clear.
+Choose an account/all accounts and an all-time/custom date range, review counts,
+and **Export JSON** for transactions and signed messages. Exported content is
+readable private activity. See [export and clearing](/settings/data-and-history).
+
+### Clear Transaction History and Clear Signature History
+
+Load counts, select accounts and confirm deletion a second time. Each control
+clears its own history independently. Neither revokes an onchain action or a
+previously issued signature. Empty histories show an empty state.
 
 ### Reset Nonce Cache
 
@@ -123,6 +130,14 @@ Confirm removal of all local Bankr conversations and see success feedback.
 
 See the extension version, current theme, security-model summary, website,
 support/community, author, and product links.
+
+## Safe Bunker account settings
+
+[Safe Bunker](/accounts/safe-bunker) settings are account-specific. Check
+deployment/status, refresh owner and recovery state, reveal the original recovery
+phrase with master proof, review an owner rotation, continue a recovery scan or
+remove the account after backup confirmation. Unresolved signed operations can
+block removal. Agent sessions cannot operate these controls.
 
 ## Related controls outside Settings
 

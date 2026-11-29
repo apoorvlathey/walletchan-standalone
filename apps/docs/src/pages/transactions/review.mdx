@@ -47,7 +47,7 @@ WalletChan rejects invalid address encoding in recognized token calls, including
 older `increaseApproval` and `decreaseApproval` methods, before opening signing
 review. A previously queued malformed request may instead show a warning with
 Confirm disabled. This protection applies before private-key, seed-phrase,
-Ledger, or Bankr signing.
+Ledger, Trezor, or Bankr signing.
 
 A generic **Could not decode calldata** message is different: a contract may
 still execute those bytes. Unknown functions and nested calls are not all
@@ -61,8 +61,10 @@ verify; successful simulation does not override a malformed-calldata block.
 | Private key | Local sign-once and broadcast |
 | Seed phrase | Local derived-key sign-once and broadcast |
 | Ledger | Hardware review and approval; mutable controls lock while waiting |
+| Trezor | Suite and hardware approval; mutable controls lock while waiting |
 | View-only | Reject-only unless exact developer impersonation RPC is enabled |
 | Safe | Create/approve/execute a Safe proposal instead of EOA signing |
+| Safe Bunker | Master-only call review with gas payer and owner rotation |
 | Bankr | Remote signing/submission; Bankr manages gas |
 
 ## Reject if unsure
@@ -70,6 +72,13 @@ verify; successful simulation does not override a malformed-calldata block.
 WalletChan cannot undo a confirmed onchain transaction. Reject and verify the
 site, recipient, amount, chain, asset changes, approval limits, and fee before
 trying again.
+
+## Retry an unavailable review
+
+Use **Retry** after an RPC or review error to refresh gas and asset previews for
+the still-pending request. Retry does not submit a transaction. If the request
+was already resolved in another surface, inspect Activity instead of recreating
+it. Resolved fullscreen reviews return to Activity.
 
 ## Related guides
 

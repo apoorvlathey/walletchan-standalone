@@ -1,6 +1,6 @@
 ---
 title: Backups and secret recovery
-description: Back up private keys, seed phrases, Ledger recovery, Safe ownership, Bankr account access, and the separate WalletChan Shield recovery phrase.
+description: Back up private keys, seed phrases, Ledger/Trezor recovery, Safe/Bunker ownership, Bankr account access, and the separate WalletChan Shield recovery phrase.
 searchPriority: 8
 outline: 3
 ---
@@ -62,6 +62,18 @@ shows balance-at-risk warnings and requires two acknowledgements.
   destructive.
 
 WalletChan support will never ask you to send a secret.
+
+## Trezor and Safe Bunker
+
+Trezor recovery uses the device recovery phrase and any hidden-wallet passphrase.
+WalletChan cannot reveal or recover either. See [Trezor accounts](/accounts/trezor).
+
+For a [Safe Bunker](/accounts/safe-bunker), back up the original source phrase.
+The same phrase may also back ordinary seed accounts. Keep the current wallet
+installation while signed operations remain unresolved: onchain discovery cannot
+recreate signatures that never landed. Individual rotating owner keys are not
+available for reveal. Removing the last account using a phrase removes its local
+copy, so verify the backup first.
 
 ## Related guides
 

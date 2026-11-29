@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { generateKeyPairSync } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { appendFile, cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
@@ -11,7 +12,8 @@ import { recoverMessageAddress, stringToHex } from "viem";
 // Only disposable profiles and public test secrets. Never use a customer's profile.
 const app = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const baseline = process.env.EXTENSION_QA_BASELINE_BUILD;
-if (!baseline) throw new Error("Set EXTENSION_QA_BASELINE_BUILD to a v4.1.0 Chrome build");
+if (!baseline) throw new Error("Set EXTENSION_QA_BASELINE_BUILD to the released Chrome build");
+const baselineVersion = process.env.EXTENSION_QA_BASELINE_VERSION ?? "4.2.0";
 const PASSWORD = "upgrade-qa-master-password", AGENT = "upgrade-qa-agent-password";
 const PRIVATE_KEY = `0x${"11".repeat(32)}` as const;
 const MNEMONIC = "test test test test test test test test test test test junk";
@@ -73,7 +75,7 @@ function same(actual: unknown, expected: unknown, label: string) {
   // Do not print plaintext/ciphertext records on failure.
   assert.ok(isDeepStrictEqual(actual, expected), `${label} changed`);
 }
-async function signFixture(page: Page, account: any, suffix: string) {
+async function signFixture(page: Page, account: any, suffix: string, message = MESSAGE) {
   const id = `upgrade-sign-${suffix}-${account.id}`;
   await page.evaluate(async ({ account, id, message }) => {
     await chrome.storage.local.set({ pendingSignatureRequests: [{
@@ -81,9 +83,9 @@ async function signFixture(page: Page, account: any, suffix: string) {
       origin: "WalletChan", favicon: null, chainName: "Ethereum", timestamp: Date.now(),
       accountId: account.id, accountAddress: account.address.toLowerCase(), accountType: account.type, trustedInternal: true,
     }] });
-  }, { account, id, message: stringToHex(MESSAGE) });
+  }, { account, id, message: message === MESSAGE ? stringToHex(message) : message });
   const result = await ok(page, { type: "confirmSignatureRequest", sigId: id });
-  assert.equal((await recoverMessageAddress({ message: MESSAGE, signature: result.signature })).toLowerCase(), account.address.toLowerCase());
+  assert.equal((await recoverMessageAddress({ message, signature: result.signature })).toLowerCase(), account.address.toLowerCase());
 }
 async function seedReleasedProfile(page: Page, timeout: number) {
   // Released production handlers create every encrypted record.
@@ -134,15 +136,32 @@ async function seedReleasedProfile(page: Page, timeout: number) {
   await ok(page, { type: "ensureNetworksInfo" });
   await signFixture(page, local, "before");
   await signFixture(page, seed.accounts[0], "before");
+  await signFixture(page, local, "before-unicode", "漢".repeat(524_000));
   await ok(page, { type: "lockWallet" });
   return { local, seed, stored: await snapshot(page) };
+}
+// Freeze the intended default replacements; every other field must be equal.
+function expectedUpdatedNetworks(networks: Record<string, any>) {
+  const result = structuredClone(networks);
+  const replacements: Record<number, [string, string]> = {
+    8453: ["https://base.drpc.org", "https://mainnet.base.org"],
+    11155111: ["https://sepolia.drpc.org", "https://ethereum-sepolia-rpc.publicnode.com"],
+    4217: ["https://rpc.presto.tempo.xyz", "https://rpc.tempo.xyz"],
+  };
+  for (const network of Object.values(result)) {
+    const pair = replacements[network.chainId];
+    if (pair && network.rpcUrl.replace(/\/+$/, "") === pair[0]) network.rpcUrl = pair[1];
+  }
+  return result;
 }
 async function verifyUpgrade(page: Page, id: string, before: Awaited<ReturnType<typeof seedReleasedProfile>> & { history: unknown; pending: unknown[] }, cycle: number) {
   assert.equal((await send(page, { type: "getOnboardingInitializationStatus" })).configured, true);
   same(await send(page, { type: "getPendingSignatureRequests" }), cycle === 1 ? before.pending : [], "pending signature queue");
+  await ok(page, { type: "ensureNetworksInfo" });
   const stored = await snapshot(page);
+  const expectedSync: Record<string, unknown> = { ...before.stored.sync, networksInfo: expectedUpdatedNetworks(before.stored.sync.networksInfo) };
   for (const key of localKeys) same(stored.local[key], before.stored.local[key], `local.${key}`);
-  for (const key of syncKeys) same(stored.sync[key], before.stored.sync[key], `sync.${key}`);
+  for (const key of syncKeys) same(stored.sync[key], expectedSync[key], `sync.${key}`);
   same(await send(page, { type: "getTxHistoryItem", txId: "upgrade-history" }), before.history, "IndexedDB transaction + transfers");
   await page.goto(`chrome-extension://${id}/index.html`);
   await page.getByLabel("Enter password to unlock", { exact: true }).waitFor();
@@ -156,6 +175,13 @@ async function verifyUpgrade(page: Page, id: string, before: Awaited<ReturnType<
   await page.getByRole("button", { name: "Lock wallet", exact: true }).first().waitFor();
   await ok(page, { type: "privacyEnsureInitialized" });
   for (const account of [before.local, ...before.seed.accounts]) await signFixture(page, account, `master-${cycle}`);
+  await signFixture(page, before.local, `unicode-${cycle}`, "漢".repeat(524_000));
+  const signatures = await ok(page, { type: "getSignatureHistory" });
+  for (let signedCycle = 1; signedCycle <= cycle; signedCycle++) {
+    assert.ok(signatures.data.entries.some((entry: any) =>
+      entry.id === `request:upgrade-sign-unicode-${signedCycle}-${before.local.id}` &&
+      entry.payload === "漢".repeat(524_000)), "Unicode signed history did not survive recording/restart");
+  }
   assert.ok((await ok(page, { type: "revealPrivateKey", accountId: before.local.id, password: PASSWORD })).privateKey === PRIVATE_KEY, "private key recovery changed");
   assert.ok((await ok(page, { type: "revealSeedPhrase", seedGroupId: before.seed.group.id, password: PASSWORD })).mnemonic === MNEMONIC, "seed recovery changed");
   await ok(page, { type: "lockWallet" });
@@ -173,7 +199,15 @@ async function run(timeout: number) {
   try {
     await cp(baseline!, extension, { recursive: true });
     const oldManifest = JSON.parse(await readFile(path.join(extension, "manifest.json"), "utf8"));
-    assert.equal(oldManifest.version, "4.1.0");
+    assert.equal(oldManifest.version, baselineVersion);
+    // A disposable public key gives both launch APIs the same identity even
+    // when Chrome canonicalizes the temporary extension path differently.
+    if (!oldManifest.key) {
+      oldManifest.key = generateKeyPairSync("rsa", { modulusLength: 2048 }).publicKey
+        .export({ type: "spki", format: "der" }).toString("base64");
+      await writeFile(path.join(extension, "manifest.json"), JSON.stringify(oldManifest));
+    }
+    const candidateVersion = `${baselineVersion}.1`;
     let opened = await open(profile, extension); context = opened.context;
     const id = opened.id, seeded = await seedReleasedProfile(opened.page, timeout);
     await context.close(); context = undefined;
@@ -192,7 +226,7 @@ async function run(timeout: number) {
     const manifestPath = path.join(extension, "manifest.json");
     const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
     // Version/observer changes are confined to the disposable build copy.
-    manifest.version = "4.1.0.1"; manifest.key = oldManifest.key;
+    manifest.version = candidateVersion; manifest.key = oldManifest.key;
     await writeFile(manifestPath, JSON.stringify(manifest));
     await appendFile(path.join(extension, manifest.background.service_worker),
       '\nchrome.runtime.onInstalled.addListener(d => chrome.storage.local.set({upgradeQaInstallEvent:{reason:d.reason,previousVersion:d.previousVersion}}));\n');
@@ -216,9 +250,9 @@ async function run(timeout: number) {
         await opened.page.waitForTimeout(100);
       }
       assert.ok(event?.reason === "update", "Chrome update event was not observed");
-      assert.equal(event.previousVersion, cycle === 1 ? "4.1.0" : "4.1.0.1");
+      assert.equal(event.previousVersion, cycle === 1 ? baselineVersion : candidateVersion);
       await verifyUpgrade(opened.page, id, before, cycle);
-      console.log(`✓ v4.1.0 upgrade: ${timeout === 0 ? "Never" : "15-minute"} auto-lock, cycle ${cycle}: records, history, master/agent unlock, local signing and recovery`);
+      console.log(`✓ v${baselineVersion} upgrade: ${timeout === 0 ? "Never" : "15-minute"} auto-lock, cycle ${cycle}: records, history, master/agent unlock, local signing and recovery`);
       await currentContext.close(); context = undefined;
     }
   } finally {

@@ -26,8 +26,8 @@ derivation index and seed-group relationship.
 
 ## Add another derived account
 
-Open **Add account → Seed phrase** and choose an existing authorized seed group
-or import another phrase. WalletChan prevents accidental address collisions and
+Open **Add account**, find the group under **Saved seed phrases**, and select
+**Add**. To create or import another phrase, choose **Seed phrase** instead. WalletChan prevents accidental address collisions and
 does not duplicate an account that already exists.
 
 ## Sign
@@ -57,3 +57,9 @@ Removing one derived account does not change the blockchain or other addresses
 from the phrase. Removing the final account tied to a seed group can also make
 the local phrase record eligible for removal. Confirm the exact warning and
 keep an offline backup.
+
+## Share a source phrase with Safe Bunker
+
+The same saved phrase can back regular seed accounts and [Safe Bunkers](/accounts/safe-bunker).
+Bunkers use a different owner sequence and a separate address per network.
+Keep the phrase backup while any account still depends on it.

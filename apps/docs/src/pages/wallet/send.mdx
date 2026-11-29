@@ -48,6 +48,17 @@ entered, while saved account/contact profiles retain their established identity.
 A familiar label is not proof that the name resolves to that destination on every
 network.
 
+## ENS address updated notice
+
+For supported `.eth` recipients, Send checks indexed address-record changes and
+shows **ENS address updated** when a change is found within the last 30 days.
+The notice is advisory and never replaces the resolved destination. Confirm the
+full address with the recipient before sending.
+
+Basenames (`.base.eth`), ownership changes and resolver changes are not covered
+by this check. Missing or unavailable indexed history shows no notice; that is
+not proof of safety.
+
 ## Enter the amount
 
 Use token units or switch to USD when a current price is available. The
@@ -72,14 +83,12 @@ Send uses the normal [transaction review](/transactions/review). The exact
 completion path depends on the account:
 
 - Private-key and seed accounts sign locally.
-- Ledger asks for hardware approval.
+- Ledger and Trezor ask for hardware approval.
 - View-only shows a no-signing warning. Unsigned submission exists only for an
   explicitly opted-in local/fork RPC.
 - Safe creates a proposal and moves funds only after approval and execution.
+- Safe Bunker reviews calls and owner rotation on its bound network.
 - Bankr submits remotely.
-
-The Base gas-free USDC interface is currently feature-gated off and should not
-be expected in production.
 
 ## If something looks wrong
 

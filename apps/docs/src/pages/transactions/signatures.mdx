@@ -34,7 +34,7 @@ creates supported delegation requests through its own authority flow.
 
 External typed-data requests are rejected when their verifying contract is the
 signer or another direct-signing account stored in WalletChan. This applies to
-private-key, seed-phrase, Ledger, and Bankr accounts, including delegated EOAs.
+private-key, seed-phrase, Ledger, Trezor, and Bankr accounts, including delegated EOAs.
 A dapp cannot bypass it by naming the request `SafeTx` or presenting it as a login.
 
 Imported Safes are contract accounts, so supported owner-signed Safe transactions
@@ -65,12 +65,32 @@ resources.
 | --- | --- |
 | Private key / seed | Local signing |
 | Ledger | Hardware signing |
+| Trezor | Hardware signing through Suite |
 | View-only | Reject-only |
 | Safe | Not supported as EOA message signing |
+| Safe Bunker | No plain-message or typed-data signing |
 | Bankr | Remote signing |
 
 Master and agent-password sessions can authorize ordinary eligible signatures.
-Ledger always requires physical approval.
+Ledger and Trezor always require device approval.
+
+## CoW Protocol orders on Base
+
+Recognized CoW orders show sell/buy amounts or limits, the receiver, expiry,
+any signed fee and partial-fill policy. Partial fills do not guarantee the full
+displayed amounts. The zero-address receiver resolves to the selected signer.
+
+The readable summary requires the exact supported Base settlement, domain and
+order structure. Modified or unsupported requests retain raw review. This is
+request review, not order submission or a guarantee of execution, and it does
+not add hardware-device clear-signing support.
+
+## Namespaced types and saved messages
+
+Supported EIP-712 struct names can include namespaces such as
+`HyperliquidTransaction:ApproveAgent`. Normal signer, chain and schema checks
+still apply. Find recorded messages under [Activity → Signatures](/wallet/activity)
+and [export activity](/settings/data-and-history) while unlocked.
 
 ## Related guides
 

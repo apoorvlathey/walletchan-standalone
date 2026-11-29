@@ -1,6 +1,6 @@
 ---
 title: How WalletChan protects you
-description: WalletChan's security model for encrypted secrets, request pinning, dapp isolation, signing, images, Ledger, Safe, and privacy authority.
+description: WalletChan's security model for encrypted secrets, request pinning, dapp isolation, signing, images, Ledger, Trezor, Safe, Bunker, and privacy authority.
 searchPriority: 8
 outline: 3
 ---
@@ -34,9 +34,10 @@ content. Switching accounts cannot redirect a pending request.
 ## Different signers, different boundaries
 
 - Private-key/seed accounts sign locally once, then broadcast the same bytes.
-- Ledger keeps keys on hardware and needs physical confirmation.
+- Ledger and Trezor keep keys on hardware and need device approval.
 - View-only is reject-only outside an exact developer impersonation RPC.
 - Safe uses verified owners, threshold, nonce, proposals, and execution.
+- Safe Bunker derives rotating owners from its source phrase and requires a master session.
 - Bankr signs remotely and proves the returned signer.
 
 ## What you see before signing

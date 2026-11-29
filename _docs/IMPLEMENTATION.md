@@ -7937,6 +7937,9 @@ also record exact typed-data projections in their owning boundaries. Ordinary
 transaction envelopes/EIP-7702 transaction authorizations stay in transaction
 history. Externally created remote-agent signatures are unobservable.
 
+The history-only encryption codec bounds plaintext at 2 MiB, covering accepted
+Unicode messages without changing shared secret decryption limits or the stored
+AES-GCM envelope. Existing small rows remain readable without migration.
 The general vault key encrypts signature content (including origin/message) and
 shared account metadata. A signature keeps an account ID reference; address/type
 are hydrated from one encrypted account record. Encrypted ID/reference/time and
@@ -7956,7 +7959,7 @@ address/type once and nested signatures, plus explicit transaction fields;
 it excludes full calldata, raw transactions, authorization lists and credentials.
 The public Activity wrapper retains the transaction ledger while switching to
 Signatures. Settings → Data and privacy → Activity History owns JSON download
-and confirmed clearing. Tests: `tests/history/signatureHistory.test.ts`, the
+and confirmed clearing. Tests: `tests/signatureHistory/repository.test.ts`, the
 all-signer confirmation suite, and `scripts/signature-history-qa.mjs`.
 
 History reads/clear use the shared cold-session restoration primitive only when

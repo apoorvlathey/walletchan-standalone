@@ -7,7 +7,7 @@ import type {
 
 export const MAX_SIGNATURE_ROWS = 10_000;
 export const MAX_SIGNATURE_BYTES = 25 * 1024 * 1024;
-export const MAX_SIGNATURE_PAYLOAD_BYTES = 768 * 1024;
+export { MAX_SIGNATURE_PAYLOAD_BYTES } from "./encryption";
 const STORES = ["signatures", "signatureState", "signatureAccounts"];
 function result<T>(request: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {

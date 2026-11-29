@@ -1,4 +1,5 @@
 import { decryptWithVaultKey, encryptWithVaultKey } from "../crypto";
+import { decryptSignaturePayload, encryptSignaturePayload } from "./encryption";
 import {
   getCachedVaultKey,
   getPasswordType,
@@ -77,10 +78,11 @@ export async function prepareSignatureHistory(
   }
   const key = unlockedKey();
   const epoch = getAuthCeremonyEpoch();
+  const { accountType, ownerAddress, ...compact } = entry;
   const metadata: SignatureHistoryAccount = {
     id: entry.accountId,
-    address: entry.ownerAddress,
-    type: entry.accountType,
+    address: ownerAddress,
+    type: accountType,
   };
   const existingAccount = await readStoredSignatureAccount(metadata.id);
   if (existingAccount) {
@@ -106,12 +108,7 @@ export async function prepareSignatureHistory(
       new TextEncoder().encode(JSON.stringify(accountEncrypted)).byteLength +
       128,
   };
-  const {
-    accountType: _accountType,
-    ownerAddress: _ownerAddress,
-    ...compact
-  } = entry;
-  const encrypted = await encryptWithVaultKey(key, jsonSafe(compact));
+  const encrypted = await encryptSignaturePayload(key, jsonSafe(compact));
   const record: StoredSignature = {
     id: entry.id,
     accountId: entry.accountId,
@@ -163,7 +160,7 @@ export async function getSignatureHistory(
         (filter.to !== undefined && record.createdAt > filter.to)
       )
         continue;
-      const plaintext = await decryptWithVaultKey(key, record.encrypted);
+      const plaintext = await decryptSignaturePayload(key, record.encrypted);
       if (!plaintext)
         throw new Error("Could not decrypt signed message history");
       const decoded = JSON.parse(plaintext) as CompactSignatureEntry;
