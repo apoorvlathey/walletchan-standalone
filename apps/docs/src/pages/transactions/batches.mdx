@@ -33,9 +33,10 @@ cannot silently become sequential.
 | Account | Batch behavior |
 | --- | --- |
 | Private key / seed | EIP-7702 + ERC-7821 atomic when compatible; otherwise sequential if allowed |
-| Ledger | Not advertised for ERC-5792 batches |
+| Ledger / Trezor | Not advertised for ERC-5792 batches |
 | View-only | Unsupported |
 | Safe | Creates a Safe proposal; bundle stays pending through real execution |
+| Safe Bunker | Reviewed dapp calls on its bound network, with owner rotation |
 | Bankr | Atomic ERC-7821 on supported paths |
 
 Bundle status records retain per-call results and transaction receipts.
@@ -55,6 +56,10 @@ plan; local private-key/seed accounts require a compatible EIP-7702 path.
 Sequential batches can stop after an earlier call succeeds. Activity records
 the completed and failed call indices. Check for remaining token approvals or
 partially completed state before retrying.
+
+[Safe Bunker dapp batches](/accounts/safe-bunker) use the Bunker's bound chain
+and master-authorized owner rotation. The separate user-assembled cross-dapp
+batch feature is not offered for Bunkers.
 
 ## Related guides
 

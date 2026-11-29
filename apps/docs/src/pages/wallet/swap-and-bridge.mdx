@@ -61,12 +61,15 @@ WalletChan accepts a bounded custom value, not an unlimited tolerance.
 
 - **Private key/seed phrase** uses an EIP-7702 atomic plan when compatible,
   otherwise an ordered sequential fallback where permitted.
-- **Ledger** is not supported by the built-in Swap/Bridge shortcut. Use a swap
-  dapp and approve its ordinary transaction through the normal Ledger review.
+- **Ledger and Trezor** use a swap dapp and their ordinary hardware transaction
+  review; the built-in Swap/Bridge shortcut is unavailable.
 - **View-only** is blocked except for explicitly opted-in local/fork RPC
   impersonation, where supported sequential calls may be forwarded unsigned.
 - **Safe** can create a same-chain swap proposal. Safe bridging is disabled
   until destination deployment and authority can be verified.
+- **Safe Bunker** supports same-network swaps through its master-only owner-rotation
+  review. Bridging is unavailable. Restoring a pending swap requires a fresh
+  price-impact acknowledgement; use Retry on an expired/error quote.
 - **Bankr** can submit supported atomic plans remotely.
 
 ## Bridge settlement

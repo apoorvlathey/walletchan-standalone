@@ -12,7 +12,7 @@ network-specific headroom, and keeps the fee decision next to Confirm.
 
 ## Local gas tiers
 
-Private-key, seed-phrase, and eligible Ledger transactions offer **Slow**,
+Private-key, seed-phrase, and eligible Ledger/Trezor transactions offer **Slow**,
 **Normal**, **Fast**, and **Custom**. Custom mode exposes gas limit,
 priority fee, and max fee relationships with validation.
 
@@ -40,14 +40,16 @@ balance once for that request. Your manual selection takes precedence. A
 positive balance does not guarantee it covers the quoted fee; review the final
 quote before confirming.
 
-Token-paid gas uses a bounded ERC-4337/Pimlico route and a compatible
-WalletChan EIP-7702 delegate.
+For ordinary signing accounts, token-paid gas uses a bounded ERC-4337/Pimlico
+route and a compatible WalletChan EIP-7702 delegate. Bunkers use their own Safe
+module route described below.
 
 | Account | Fee-token eligibility |
 | --- | --- |
 | Private key / seed | Existing or reviewed first-use WalletChan delegation |
-| Ledger / view-only | Not supported |
+| Ledger / Trezor / view-only | Not supported |
 | Safe | Eligible private-key/seed executor at execution quorum |
+| Safe Bunker | Supported self-paid quotes; see its separate gas-payer flow |
 | Bankr | Only when the official delegate is already active |
 
 Fee tokens are unavailable for contract deployments, force inclusion, or
@@ -68,6 +70,18 @@ amount or choosing the native token.
 OP Stack transaction details can show the separate L1 data fee. Base,
 Optimism, and Unichain can also use fast receipt polling when the selected RPC
 supports their preconfirmation path.
+
+## Safe Bunker gas payers
+
+[Safe Bunker](/accounts/safe-bunker) deployment needs an eligible external
+private-key, seed-phrase, Ledger or Trezor payer funded with native currency.
+After deployment, **This Bunker** can pay with native currency or an available
+supported fee token. Alternatively, an eligible external account pays native gas.
+Review the maximum fee and payer before signing; the payer does not become owner.
+
+A fee-token payment may first reset an insufficient existing allowance to zero
+before setting the bounded approval needed for the fee. Signed fees remain
+limited to the quote you approve.
 
 ## Related guides
 

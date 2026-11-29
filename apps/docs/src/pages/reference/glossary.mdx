@@ -9,7 +9,8 @@ outline: 3
 ## Account
 
 An address plus a way to authorize it. WalletChan account types include private
-key, seed phrase, Ledger, view-only, Safe, and optional Bankr remote signing.
+key, seed phrase, Ledger, Trezor, view-only, Safe, Safe Bunker, and optional
+Bankr remote signing.
 
 ## Address
 
@@ -98,6 +99,23 @@ An address tracked without a signing secret. Normal prompts are reject-only.
 
 A relay protocol that pairs a wallet with another app/session using a `wc:`
 URI.
+
+## Trezor
+
+A hardware signer connected through Trezor Suite. WalletChan stores public
+account metadata; the device keeps its signing keys. See [Trezor accounts](/accounts/trezor).
+
+## Safe Bunker
+
+A chain-bound Safe account whose signing owner rotates during successful
+WalletChan transactions. Its original source phrase restores its owner sequence.
+See [Bunker backup and recovery](/accounts/safe-bunker).
+
+## Signed-message history
+
+Locally encrypted records of content authorized for signing through WalletChan.
+They do not prove delivery or onchain execution and do not contain the returned
+signature bytes. See [Activity](/wallet/activity).
 
 ## Related guides
 

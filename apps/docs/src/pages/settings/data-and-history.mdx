@@ -1,6 +1,6 @@
 ---
 title: Data, history, nonce cache, and wallet reset
-description: Clear WalletChan transaction history or chat, reset local nonce state, and understand the difference from a full wallet reset.
+description: Export transactions and signed messages as JSON, clear each history separately, reset nonce state, and understand wallet reset.
 outline: 3
 ---
 
@@ -9,14 +9,36 @@ outline: 3
 These controls change local WalletChan data. They cannot erase blockchain
 records.
 
+## Export Activity History
+
+Open **Settings → Data and privacy → Activity History** while unlocked. Choose
+an account or all accounts, then **All time** or **Custom range** with From and
+Through dates. Review the transaction/signature counts and select **Export JSON**.
+
+The download contains readable activity, including signed-message content. Keep
+it private. It excludes returned signature bytes, raw signed transactions, full
+transaction calldata, private keys, seed phrases and credentials. It contains only
+records WalletChan retained, not a complete blockchain or historical-signature
+archive. See [Activity](/wallet/activity).
+
 ## Clear Transaction History
 
-Open **Settings → Data → Clear Transaction History**. WalletChan loads local
-counts by account. Select one, several, or all accounts, then confirm.
+Open **Settings → Data and privacy → Clear Transaction History**. WalletChan loads local
+counts by account. Select one, several, or all accounts, then confirm the deletion again.
 
 This removes local enriched Activity/receipt records. Transactions remain
 public on explorers, and WalletChan may later observe new related state through
 normal portfolio/RPC reads.
+
+## Clear Signature History
+
+Choose **Clear Signature History** under **Data and privacy**, select the
+accounts, and complete the second confirmation. Transaction history remains
+intact. Clearing transactions likewise leaves signatures intact. Clearing a
+signature record does not revoke the signature or any authority it granted.
+
+Both histories remain readable after a password change. Full reset removes
+the histories along with the wallet's encrypted data.
 
 ## Reset Nonce Cache
 

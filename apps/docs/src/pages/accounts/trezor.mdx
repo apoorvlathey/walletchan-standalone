@@ -1,0 +1,93 @@
+---
+title: Trezor hardware accounts
+description: Connect a Trezor through Trezor Suite, select Ethereum addresses, approve transactions and messages on hardware, and understand supported features and recovery.
+outline: 3
+---
+
+# Trezor accounts
+
+Trezor accounts keep signing keys on your hardware device. WalletChan stores
+public addresses and derivation paths so you can select accounts and review
+requests. Trezor Suite Web or Suite Desktop handles device selection,
+PIN/passphrase entry and approval. Installing Suite Desktop is optional.
+
+Trezor setup and signing are available in the Chromium extension. Firefox does
+not offer the Trezor connection or signing transport.
+
+## Connect and add accounts
+
+1. Unlock your Trezor and use a supported Chromium desktop browser.
+2. During initial setup, choose **Import or connect → Trezor**. In an existing
+   wallet, open **Add account → Trezor**. Account setup opens in a full browser tab.
+3. Choose **Connect Trezor** and follow Trezor Suite's connection and public-address
+   approval prompts.
+4. Choose the derivation option that matches the addresses you want:
+
+   | Option | Address path |
+   | --- | --- |
+   | Standard | `m/44'/60'/0'/0/{index}` |
+   | Account-based | `m/44'/60'/{index}'/0/0` |
+   | Legacy | `m/44'/60'/0'/{index}` |
+
+5. Select one or more displayed addresses. Load more addresses when needed,
+   then add your selection.
+
+Adding or removing accounts requires master authorization. WalletChan never
+asks for your Trezor recovery phrase or imports its private keys. Protect that
+phrase using Trezor's recovery process; WalletChan cannot reveal or restore it.
+See [Backups and recovery](/security/backups).
+
+## Standard and hidden wallets
+
+Select the same standard or passphrase-protected hidden wallet in Trezor Suite
+that you used when adding the account. A different passphrase selects different
+addresses; it does not unlock the original hidden wallet.
+
+WalletChan checks that each returned signature belongs to the account under
+review. Choosing a different wallet can therefore lead to a rejected result even
+if you approved the device request. Return to Suite, select the intended wallet
+and retry. Keep your passphrase private and enter it only through Trezor's flow.
+
+## Review and sign
+
+Review the network, recipient, amount and data in WalletChan, then confirm.
+Follow the Suite and device prompts and inspect what the device displays before
+approving. Some typed-data requests or device firmware show hashes or fewer
+details; WalletChan's readable review does not guarantee the same display on
+hardware. See [Messages and typed data](/transactions/signatures).
+
+An unlocked master session or an eligible [agent-password
+session](/security/agent-password) can start ordinary signing. The physical
+approval is still required. Agent access cannot add/remove Trezor accounts or
+reveal recovery material.
+
+Before confirming, use **Reject** in WalletChan to stop the request. While
+waiting for hardware approval, reject on the device or in Suite; WalletChan
+disables its Reject action during that approval. If a request times out or reports another operation in progress, finish or
+close its old approval in Suite before retrying. Do not approve an old request
+while starting a replacement. WalletChan discards late results after cancellation.
+For connection problems, see [Troubleshooting](/help/troubleshooting).
+
+## Supported actions and limits
+
+Trezor supports ordinary legacy and EIP-1559 transactions, built-in Send, custom
+EVM networks, personal/EIP-712 messages, editable nonce and fee controls,
+[Speed Up and Cancel](/transactions/replacements), reduced
+[WalletConnect methods](/dapps/walletconnect), and eligible
+[Safe-owner approvals and native-gas execution](/accounts/safe).
+Supported Privacy Pools paths process one transaction or exit commitment at a
+time; see [Shield](/privacy/shield) and [Unshield](/privacy/unshield-and-recovery).
+
+Built-in Swap/Bridge, batches, token-paid gas, EIP-7702 delegation, ERC-7715
+permissions, force inclusion, built-in staking and approval-cleanup mutations
+are unavailable.
+Use a swap dapp for an ordinary supported transaction. Raw `eth_sign` and
+EIP-2930-only transactions are rejected. Compare the full
+[account support table](/reference/account-behavior).
+
+## Suite and privacy
+
+Connecting or signing communicates with Trezor Suite Web or Suite Desktop's
+local connection. Suite controls device discovery, approvals and its own privacy
+settings. WalletChan does not receive your PIN, passphrase, recovery phrase or
+private keys.

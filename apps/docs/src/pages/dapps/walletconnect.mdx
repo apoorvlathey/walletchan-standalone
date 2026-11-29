@@ -30,9 +30,10 @@ read-only RPC set.
 | Account | Session behavior |
 | --- | --- |
 | Private key / seed | Local signing and supported batches |
-| Ledger | Single transactions and supported message/EIP-712 signing |
+| Ledger / Trezor | Single transactions and supported message/EIP-712 signing |
 | View-only | Cannot approve a WalletConnect session |
 | Safe | Transactions and ERC-5792 only on verified deployed chains |
+| Safe Bunker | Transactions and supported dapp batches on its bound network |
 | Bankr | Normal Bankr confirmation paths on supported chains |
 
 WalletConnect rejects deprecated `eth_sign` and typed-data v1.

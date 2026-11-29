@@ -61,3 +61,10 @@ connected.
 
 Disconnecting a dapp is not the same as revoking an onchain token allowance.
 See [Approval cleanup](/transactions/approval-cleanup).
+
+## Safe Bunker connections
+
+A [Safe Bunker](/accounts/safe-bunker) can review transactions and supported
+dapp batches on its own network. It cannot sign plain messages or typed data,
+and requires a master session for Bunker actions. Switching accounts never
+changes the signer of an existing request.

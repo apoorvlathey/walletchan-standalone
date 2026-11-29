@@ -15,9 +15,11 @@ dapp connectivity, asset movement, privacy, and smart-account controls.
 ## Setup and accounts
 
 - Install on [Chrome or Firefox](/getting-started/install).
-- Create or import a [private-key, seed-phrase, Ledger, view-only, or optional
+- Create or import a [private-key, seed-phrase, Ledger, Trezor, view-only, or optional
   Bankr remote-signing account](/accounts/account-types).
 - Discover and import [Safe multisig accounts](/accounts/safe).
+- Create or restore [Safe Bunker accounts](/accounts/safe-bunker), with a
+  chain-bound address, rotating owner and master-only transaction review.
 - Add more accounts, rename them, reorder them, choose per-tab accounts,
   export local secrets with master authorization, and remove eligible
   accounts in [Manage accounts](/accounts/manage).
@@ -38,6 +40,7 @@ dapp connectivity, asset movement, privacy, and smart-account controls.
 
 ## Move and use funds
 
+- See recent ENS address-record update warnings before [sending](/wallet/send).
 - [Send](/wallet/send) native currency or ERC-20 tokens; choose a network and
   token, enter a contact or name, switch token/USD entry, use percentage/MAX
   controls, and optionally include calldata.
@@ -71,6 +74,8 @@ dapp connectivity, asset movement, privacy, and smart-account controls.
 - Use [transaction simulation and clear signing](/transactions/simulation) to
   see likely sends, receives, NFTs, approvals, contract actions, and readable
   ERC-7730 descriptions before signing.
+- Review supported Base CoW Protocol orders with signed amounts, fees, receiver,
+  expiry and partial-fill limits in [typed-data review](/transactions/signatures).
 - Sign personal messages, EIP-712 typed data, and validated
   [Sign-In with Ethereum](/transactions/signatures) requests.
 - Add compatible requests to a batch, review `wallet_sendCalls`, split calls,
@@ -78,7 +83,7 @@ dapp connectivity, asset movement, privacy, and smart-account controls.
   [Batch transactions](/transactions/batches).
 - Pick slow/normal/fast/custom gas, edit local-account nonce, or pay supported
   network fees with an eligible fee token.
-- [Cancel or speed up](/transactions/replacements) pending local/Ledger
+- [Cancel or speed up](/transactions/replacements) pending local/Ledger/Trezor
   transactions and inspect dropped replacements.
 - Revoke risky residual token approvals during supported transaction and batch
   reviews with [Approval cleanup](/transactions/approval-cleanup).
@@ -114,7 +119,8 @@ dapp connectivity, asset movement, privacy, and smart-account controls.
 - Create a constrained [agent password](/security/agent-password) that can
   unlock and approve supported signing actions but cannot reveal private keys,
   seed phrases, or other master-only secrets.
-- Keep Ledger keys on the device and approve signing on hardware.
+- Keep Ledger and [Trezor](/accounts/trezor) keys on the device and approve
+  signing on hardware.
 - Detect malformed calldata, signer mismatches, risky domains, unsupported raw
   delegation payloads, and invalid typed-data/SIWE structures before signing.
 
@@ -123,7 +129,10 @@ dapp connectivity, asset movement, privacy, and smart-account controls.
 - Search Settings; choose appearance and sounds; manage accounts; change
   passwords and auto-lock; configure passkey, agent password, Shield recovery,
   clear signing, networks, RPC endpoints, web3 browsing, and custom chains.
-- Clear local transaction history or Bankr chat history, reset the local nonce
+- Inspect recorded signed messages in [Activity](/wallet/activity), export
+  transactions and signatures by account/date as JSON, and clear each history
+  separately under [Data and privacy](/settings/data-and-history).
+- Clear Bankr chat history, reset the local nonce
   cache, and inspect version/security links.
 - Configure developer-only unsigned impersonated transactions for a specific
   RPC endpoint. This never turns a view-only address into a signing account.

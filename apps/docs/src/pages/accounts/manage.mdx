@@ -35,7 +35,8 @@ to request a fresh lookup.
 ## Add or derive
 
 Choose **Add account** to import a private key or seed phrase, derive another
-seed address, pair Ledger, add view-only, import a discovered Safe, or connect
+seed address, connect Ledger or Trezor, add view-only, import a discovered Safe,
+create or restore a [Safe Bunker](/accounts/safe-bunker), or connect
 an optional Bankr account.
 
 ## Reveal local secrets
@@ -49,6 +50,19 @@ factor changes. Agent-password sessions cannot reveal secrets.
 WalletChan checks active dapp permissions, pending requests, account-type
 dependencies, and protected local data before removal. Removal never moves
 funds or deletes an onchain account. Back up local secrets first.
+
+## Saved seed groups
+
+**Add account** lists saved seed groups above the new-account choices. Use the
+group's **+ Add** action to derive another address. **Seed phrase** opens the
+generate/import choice directly. Master authorization still protects access.
+
+Per-tab account selections stay on this device. Upgrading preserves existing
+selections without using browser sync quota for new tab mappings.
+
+Safe Bunker removal uses its own security controls and can be blocked by pending
+requests or unresolved signed operations. Back up the shared source phrase
+before removing the last account that uses it.
 
 ## Related guides
 

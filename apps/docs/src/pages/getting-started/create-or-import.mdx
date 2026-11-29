@@ -19,9 +19,14 @@ you must protect.
   addresses, and choose the addresses you want to add.
 - **Ledger**: connect a supported Ledger device over Chrome WebHID and choose
   addresses. The keys never leave the Ledger.
+- **Trezor**: connect through Trezor Suite Web or Desktop and select addresses.
+  Signing keys stay on the device. See [Trezor setup](/accounts/trezor).
 - **View-only**: watch any EVM address without importing a signing secret.
 - **Safe**: verify and import an existing Safe on its supported networks. Add
   an eligible owner account later to approve requests.
+- **Safe Bunker**: restore existing Bunkers from their original source phrase.
+  Discovery imports supported deployed accounts without creating an EOA or
+  submitting a deployment. See [Bunker import](/accounts/safe-bunker).
 - **Bankr**: optionally connect an existing Bankr API account. Bankr signs
   supported requests remotely.
 
@@ -48,7 +53,8 @@ and **Finish backup** to clear the reminder. Complete this before adding funds.
 The reminder survives closing or restarting the browser.
 
 Reveal and record recovery material away from cameras or screen sharing. Ledger
-users must secure the Ledger recovery phrase using Ledger's own instructions.
+and Trezor users must secure their device recovery material through the device's
+own recovery process.
 
 WalletChan's [Shield recovery phrase](/privacy/unshield-and-recovery) is
 separate from your wallet seed phrase and must be backed up separately if you

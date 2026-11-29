@@ -1,6 +1,6 @@
 ---
-title: Activity and transaction receipts
-description: Understand processing, pending, confirmed, failed, dropped, bridge, Safe, replacement, force-inclusion, and privacy activity in WalletChan.
+title: Activity, signed messages, and transaction receipts
+description: Review transactions and recorded signed messages, inspect receipts and signature content, and export or clear local WalletChan activity.
 searchPriority: 7
 outline: 3
 ---
@@ -52,15 +52,39 @@ The details can also show:
 
 ## Pending actions
 
-Eligible private-key, seed-phrase, and Ledger native-gas transactions show
+Eligible private-key, seed-phrase, Ledger and Trezor native-gas transactions show
 **Cancel** and **Speed Up**. Safe, view-only, fee-token, force-inclusion,
 Bankr, and already superseded transactions use different recovery rules.
 
+## Signed messages
+
+Open the Activity options menu and choose **Signatures**. Choose **Transactions**
+to return to the transaction list. Signature rows follow the current account and
+network filters. Open one to inspect the app, date, network and signed content;
+**Technical details** includes the signing digest. You can copy the exact content.
+
+History starts with messages signed through WalletChan after this update. Older
+offchain signatures and Bankr actions created outside WalletChan cannot be
+reconstructed. A recorded signature means it was authorized for release, not
+proof that a dapp received it or that an onchain action executed. No returned
+signature bytes are stored.
+
+Content is encrypted locally and requires an unlocked session. **No signed
+messages yet** means no records match the view; **Signatures unavailable** offers
+**Retry** after a read failure. Oldest records are pruned at the local retention
+limit; export activity you want to keep.
+
+For Bunkers, Activity can also show deployment, gas payer, owner rotation and
+uncertain broadcast status. Use [Bunker status and recovery](/accounts/safe-bunker)
+before repeating an unresolved action.
+
 ## Clear history
 
-**Settings → Data → Clear Transaction History** removes WalletChan's local
-records for selected accounts. It does not delete onchain transactions or
-block-explorer records.
+**Settings → Data and privacy → Clear Transaction History** removes WalletChan's local
+records for selected accounts after a second confirmation. **Clear Signature
+History** separately removes saved messages. Neither deletes onchain records or
+revokes an existing signature. [Export activity](/settings/data-and-history) before
+clearing anything you want to retain.
 
 ## Related guides
 
