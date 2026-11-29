@@ -10,6 +10,10 @@ To regenerate the `[Unreleased]` section from git diffs, invoke the `/changelog`
 
 ## [Unreleased]
 
+_Nothing yet._
+
+## [4.3.0] - 2026-11-29
+
 ### Added
 
 - Trezor hardware accounts in Chromium, with Trezor Suite approvals, address discovery, transaction and message signing, and supported Safe-owner and Privacy Pools actions.
@@ -887,7 +891,8 @@ This release is a full rebuild of the wallet — multiple account types, a real 
 - View address on Debank from the homepage.
 - Lock-wallet button and footer attribution.
 
-[Unreleased]: https://github.com/walletchan/walletchan/compare/v4.2.0...HEAD
+[Unreleased]: https://github.com/walletchan/walletchan/compare/v4.3.0...HEAD
+[4.3.0]: https://github.com/walletchan/walletchan/compare/v4.2.0...v4.3.0
 [4.2.0]: https://github.com/walletchan/walletchan/compare/v4.1.0...v4.2.0
 [4.1.0]: https://github.com/apoorvlathey/walletchan/compare/v4.0.0...v4.1.0
 [4.0.0]: https://github.com/apoorvlathey/walletchan/compare/v3.19.0...v4.0.0
