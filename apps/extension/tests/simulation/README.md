@@ -2,6 +2,15 @@
 
 - `ethSimulateLogs.test.ts` freezes pure status/transfer-log classification,
   including native transfers, net ERC-20 deltas, and NFT exclusion.
+- `erc1155Transfers.test.ts` checks signed per-contract/per-ID single and batch
+  quantities, self/round-trip/mint/burn netting, malformed events, resource bounds,
+  and preservation of existing ERC-20/ERC-721 rows and captured NFT metadata.
+- `simulatorCall.test.ts` checks optional logging, exact primary-output matching,
+  bytecode/storage overrides, failed-frame exclusion, cooldowns and RPC fallback.
+- `erc1155Simulation.integration.test.ts` uses the shipped simulator on Anvil
+  with local Solidity fixtures. Run with `WALLETCHAN_TEST_ANVIL=1` and Anvil/Forge
+  on PATH; it tests single/batch/nested sends, mixed ERC-20/ERC-721/native results,
+  receives, reverts/round trips, unsigned signer previews and callTracer fallback.
 - `approvalIntents.test.ts` freezes bounded direct, Permit2, canonical
   Multicall3, and Safe MultiSend discovery plus opaque/delegatecall fallback,
   including legacy increaseApproval/decreaseApproval grant/reduction semantics.
@@ -38,4 +47,5 @@
 - `architecture.test.ts` keeps extracted modules focused, dependency-safe, and
   wired through the stable `txSimulation.ts` facade.
 
-These tests do not make live RPC or pricing requests.
+These tests do not make live RPC or pricing requests. The integration test is
+opt-in and restricts network access to its disposable local node.

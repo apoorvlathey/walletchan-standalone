@@ -53,6 +53,17 @@ simulation modules:
   balance, approval, and nonce-preserving Permit2 overrides.
 - `ethSimulateLogs.ts` is a pure parser for `eth_simulateV1` status and transfer
   logs. It deliberately excludes NFT-shaped logs from fungible-token deltas.
+- `simulatorCall.ts` retains the original `eth_call` output and obtains logs
+  by replaying the identical simulator bytecode and state overrides through
+  `eth_simulateV1`, with `debug_traceCall`/callTracer fallback. Only matching
+  return bytes can supplement the primary output. Optional RPC failures have
+  client-local cooldowns and never replace its native/token results or verdict.
+- `erc1155Transfers.ts` validates and nets successful ERC-1155 TransferSingle/
+  TransferBatch events by contract and token ID. It excludes reverted trace
+  subtrees and bounds logs, trace frames/depth, decoded batch size and NFT IDs.
+- `erc1155Enrichment.ts` attaches signed per-ID quantities while retaining
+  received NFTs' captured post-state URI/image metadata. ERC-20 and ERC-721
+  rows remain unchanged; zero-net ERC-1155 receipt rows are removed.
 - `ethSimulateClient.ts` owns the raw bounded, block-pinned RPC runner and
   support cache shared by transfer and approval projection.
 - `client.ts` owns the bounded RPC client cache used by simulation and retry.
@@ -149,3 +160,10 @@ message routing, or persisted wallet state.
 path and the preflight fast-retry path to consume the shared per-address logo
 resolver, preventing transaction requests from drifting from confirmed receipt
 display again.
+
+Outgoing ERC-1155 previews need at least one of the two logging RPC methods.
+Endpoints supporting neither retain the original balance/hook preview. Standard
+ERC-20/ERC-721 assets therefore keep working even when optional logging fails.
+The opt-in Anvil integration suite exercises the shipped simulator bytecode,
+single/batch/nested outgoing ERC-1155, mixed standards/native amounts, receives,
+round trips, caught and uncaught reverts, non-atomic/Safe merges and trace fallback.

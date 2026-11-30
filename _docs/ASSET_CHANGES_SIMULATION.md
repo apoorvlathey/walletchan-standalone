@@ -226,7 +226,20 @@ ERC-721 implements `balanceOf(address) returns (uint256)` (the count of NFTs own
    - JSON metadata fields: `image`, `image_url`, `imageUrl`, `image_data`, `animation_url` (first non-empty wins)
    - Inline SVG markup → wrapped as `data:image/svg+xml;utf8,...`
 
-7. **Outgoing NFTs / non-safe transfers** — These don't trigger the receiver callbacks. We fall back to the `balanceOf` delta and show `±N` for the collection without specific tokenIds (the `NftAssetInfo.tokenId` field is `null`). For incoming non-safe mints we still get tokenIds via the Enumerable fallback (step 3) or `nextTokenId()` fallback (step 4).
+7. **Outgoing NFTs / non-safe transfers** — ERC-721 sends retain the collection
+   `balanceOf` delta without specific token IDs. ERC-1155 uses successful
+   `TransferSingle`/`TransferBatch` events, netted by contract and token ID, so
+   both individual sends and batch sends show their exact signed quantities.
+   `simulatorCall.ts` keeps the original `eth_call` authoritative while replaying
+   identical simulator calldata/bytecode/state overrides via `eth_simulateV1`,
+   with `debug_traceCall`/callTracer logs as fallback. Only matching simulator
+   output can supplement its asset changes; ERC-20/ERC-721/native results and
+   revert verdicts stay on the original path. Failed trace frames and descendants
+   are ignored. The log projection replaces matching ERC-1155 receipt quantities
+   while preserving captured post-state metadata and removes zero-net round trips.
+   Outgoing-only rows show collection metadata, token ID and amount; they do not
+   claim to have captured a post-state token URI. For incoming non-safe ERC-721
+   mints, Enumerable and `nextTokenId()` discovery remain unchanged.
 
 8. **Two-phase metadata + retry** — Initial simulation returns immediately with `metadataLoading: true` for any NFT whose IPFS/HTTPS fetch hasn't completed yet. The retry loop in `AssetChangesDisplay` then calls `retryTokenMetadata`, which uses the **already-captured `tokenUri` string** (stored on the `AssetChange.nft` entry) — it does NOT re-query the contract, because the post-tx state is no longer available. NFT entries are excluded from the ERC-20 decimals/price retry path entirely.
 
@@ -237,7 +250,12 @@ NFT images render inside an iframe with `sandbox=""` (a unique opaque origin —
 ### NFT-specific limitations
 
 - **Outgoing tokenId tracking** — We only know "user lost N from this collection" via the `balanceOf` delta. The specific tokenIds aren't recoverable without log access.
-- **ERC-1155 outgoing** — Single-arg `balanceOf` reverts and no callback fires for outgoing transfers, so ERC-1155 sends are invisible. (ERC-1155 *receives* via `_safeMint` / `safeTransferFrom` work fine.)
+- **ERC-1155 logging availability** — Outgoing detection needs `eth_simulateV1`
+  or Geth-compatible `debug_traceCall` with callTracer logs. If neither works,
+  or logged execution output differs from the authoritative `eth_call`, retain
+  the original balance/hook preview; outgoing ERC-1155 remains unavailable on
+  that endpoint. Logs, trace frames/depth, batch event size and unique NFT IDs
+  are bounded. Like the other previews, events are supplied by the configured RPC.
 - **Non-Enumerable + non-`nextTokenId` + non-safe-mint ERC-721s** — If a contract uses plain `_mint`, doesn't implement ERC-721 Enumerable, AND doesn't expose `nextTokenId()`, none of the three discovery paths work. We see the count delta but not the tokenId, so the row shows `±N` without an image. Most production ERC-721 contracts (Uniswap V3, Uniswap V4, OpenSea collections, ERC721A, etc.) hit at least one of these paths.
 - **Slow IPFS gateways** — `ipfs.io` is best-effort with a 5s timeout. Users will see the placeholder until the retry loop resolves the metadata (or all 3 retries are exhausted).
 - **Enumerable ordering assumption** — The fallback assumes ERC-721 Enumerable appends new tokens to the end of the owner's list (the OpenZeppelin/standard behavior). For collections that insert in the middle or reorder, the recovered tokenIds may be wrong. Standard implementations are safe.

@@ -25,9 +25,9 @@ test("extracts and deduplicates ABI-padded addresses inside nested calldata", ()
   );
 });
 
-test("ignores zero address and caps hostile candidate lists", () => {
+test("ignores zero/precompile addresses and caps hostile candidate lists", () => {
   const words = Array.from({ length: MAX_CALLDATA_ADDRESS_CANDIDATES + 10 }, (_, index) =>
-    abiAddress(`0x${(index + 1).toString(16).padStart(40, "0")}`),
+    abiAddress(`0x${(index + 0x100).toString(16).padStart(40, "0")}`),
   ).join("");
   const calldata = `0x${abiAddress("0x0000000000000000000000000000000000000000")}${words}` as `0x${string}`;
 
@@ -35,4 +35,9 @@ test("ignores zero address and caps hostile candidate lists", () => {
     extractCalldataAddressCandidates(calldata).length,
     MAX_CALLDATA_ADDRESS_CANDIDATES,
   );
+});
+
+test("small NFT token IDs and quantities cannot become precompile probes", () => {
+  const integers = Array.from({ length: 18 }, (_, index) => index.toString(16).padStart(64, "0")).join("");
+  assert.deepEqual(extractCalldataAddressCandidates(`0x${integers}${abiAddress(TOKEN_IN)}`).map((address) => address.toLowerCase()), [TOKEN_IN]);
 });

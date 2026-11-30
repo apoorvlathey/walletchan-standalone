@@ -25,6 +25,8 @@ import {
 } from "./simulatorContract";
 import { buildIsolatedSimulatorOverride } from "./simulatorOverride";
 import { enrichTokenChanges } from "./tokenEnrichment";
+import { callSimulatorWithLogs } from "./simulatorCall";
+import { attachErc1155Changes } from "./erc1155Enrichment";
 import {
   attachApprovalProjection,
   createApprovalProjectionPromise,
@@ -108,7 +110,7 @@ export async function simulateBatchAssetChanges(
     });
     console.log(`[batchSim] Encoded calldata length: ${callData.length} chars`);
 
-    const result = await client.call({
+    const result = await callSimulatorWithLogs(client, {
       account: from, // sets tx.origin = from (critical for Permit2 / protocol checks)
       to: from,
       data: callData,
@@ -179,7 +181,7 @@ export async function simulateBatchAssetChanges(
       nativeChange: nativeChange ? `${nativeChange.direction} ${nativeChange.formattedAmount} ${nativeChange.symbol}` : null,
       tokenChanges: tokenChanges.map((tc) => `${tc.direction} ${tc.formattedAmount} ${tc.symbol} (${tc.address})`),
     });
-    return attachApprovals({
+    return attachApprovals(await attachErc1155Changes(client, {
       txSuccess,
       nativeChange,
       tokenChanges,
@@ -188,7 +190,7 @@ export async function simulateBatchAssetChanges(
       approvalDetectionIncomplete: false,
       simulationFailed: false,
       metadataComplete,
-    });
+    }, result.erc1155Deltas));
   } catch (err: any) {
     console.log("[batchSim] EXCEPTION:", err.shortMessage || err.message, err);
     return attachApprovals({

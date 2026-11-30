@@ -1704,10 +1704,25 @@ domain while retaining their root import paths as export-only facades.
 `nftMetadataPolicy.ts`; `nftMetadata.ts` alone owns the public-HTTPS fetch,
 manual redirect revalidation, five-second deadline, and 256 KiB body cap.
 Unknown calldata scanning remains capped at 64 unique ABI-padded addresses.
+Reserved EVM precompile addresses (zero through `0x11`) are excluded from these
+guesses: small NFT IDs/quantities must not become gas-exhausting token probes.
 One Multicall3 preflight keeps contracts whose `balanceOf(address)` succeeds or
 whose ERC-165 response identifies ERC-1155, caches only complete ERC-20
 name/symbol/decimals for ten minutes, and deliberately returns the original
 bounded candidates when Multicall3 is unavailable.
+
+ERC-1155 simulation outflows are projected from successful TransferSingle/
+TransferBatch logs, netted by contract and token ID. `simulation/simulatorCall.ts`
+keeps the original bytecode `eth_call` authoritative and replays its exact
+bytecode/state overrides through `eth_simulateV1`, with bounded callTracer-log
+fallback. Only matching return bytes can supplement the original asset preview;
+optional logging failures retain its ERC-20/ERC-721/native results and verdict.
+Reverted trace subtrees are excluded. The shared single/batch path supplies
+atomic, non-atomic, cross-dapp and Safe/Bunker consumers without signer dispatch
+changes. Incoming ERC-1155 post-state metadata is preserved while amounts are
+netted, including receipt-then-send cancellation. Both logging APIs unavailable
+still means outgoing ERC-1155 cannot be shown on that endpoint. No signing,
+authorization, message schema or persisted storage change is involved.
 
 ### Per-Account-Type Chain Restrictions
 

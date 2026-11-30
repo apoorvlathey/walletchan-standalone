@@ -2,6 +2,7 @@ import type { Address } from "viem";
 
 import type { NftMetadata } from "../nftMetadata";
 import type { ApprovalChange, ResidualApproval } from "./approvalTypes";
+import type { Erc1155Delta } from "./erc1155Transfers";
 
 export type {
   ApprovalChange,
@@ -76,4 +77,5 @@ export interface RawSimulationResult {
   tokens: Address[];
   deltas: bigint[];
   nftsReceived: RawNftReceived[];
+  erc1155Deltas?: Erc1155Delta[];
 }
