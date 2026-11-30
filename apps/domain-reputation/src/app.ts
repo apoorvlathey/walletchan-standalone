@@ -3,6 +3,9 @@ import { Hono } from "hono";
 import type { SnapshotManager } from "./snapshotManager.js";
 import { normalizeLookupHostname } from "./validation.js";
 
+import type { DirectoryManager } from "./directory/manager.js";
+import { registerSnapshotRoutes } from "./snapshotRoutes.js";
+
 const REQUEST_MAX_BYTES = 1_024;
 
 async function readTextBounded(
@@ -36,8 +39,13 @@ function secureEqual(value: string, expected: string): boolean {
   return left.length === right.length && timingSafeEqual(left, right);
 }
 
-export function createApp(manager: SnapshotManager, serviceToken: string) {
+export function createApp(
+  manager: SnapshotManager,
+  serviceToken: string,
+  directory?: Pick<DirectoryManager, "snapshot">,
+) {
   const app = new Hono();
+  registerSnapshotRoutes(app, manager, directory);
 
   app.get("/healthz", (context) =>
     context.json({ ok: true }, 200, { "cache-control": "no-store" }));

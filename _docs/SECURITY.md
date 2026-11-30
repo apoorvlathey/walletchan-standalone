@@ -1115,6 +1115,16 @@ deadline plus a caller-sized streaming byte cap. Signed sponsored-transfer
 authorizations and Bankr API keys therefore cannot follow a backend redirect
 to another origin.
 
+The separate domain-reputation backend also publishes public, versioned
+`/v1/snapshots/phishing` and `/v1/snapshots/directory` downloads. Only shared
+public list data and source freshness are exposed; service credentials remain
+exclusive to the unchanged legacy hostname-check route. Snapshot requests do
+not initiate upstream requests. Directory ingestion uses fixed HTTPS sources,
+byte/deadline bounds, no credentials/referrers/redirects, validation before
+publication, and independent last-known-good persistence. The extension has
+not yet migrated to local checks; backend deployment alone does not remove
+existing connection-domain disclosure. See `apps/domain-reputation/README.md`.
+
 Portfolio egress has a 4 MiB byte ceiling plus a runtime codec that bounds raw
 candidate counts, accepted tokens/positions/assets, string and URL lengths,
 chain IDs, decimals, balances, and USD values before state or storage release.

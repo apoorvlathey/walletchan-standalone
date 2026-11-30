@@ -11,8 +11,9 @@ The configuration repository is made available under the Don't Be a Dick
 Public License, version 1.2 (DBAD). Its license text follows.
 
 WalletChan uses the configuration for phishing warnings, preserves this
-attribution, does not present the data as its own, and does not expose a bulk
-redistribution endpoint.
+attribution, and does not present the data as its own. The public phishing
+snapshot endpoint redistributes the validated configuration with source
+attribution to support local checks in wallet clients.
 
 ### DON'T BE A DICK PUBLIC LICENSE
 
@@ -52,3 +53,13 @@ this license document.
    [How to cite a repo](https://academia.stackexchange.com/questions/14010/how-do-you-cite-a-github-repository).
    Alternatively, even just a comment giving attribution to where you found
    the code would be OK.
+
+## DeFiLlama
+
+The directory snapshot is derived from DeFiLlama's public protocol metadata
+at https://api.llama.fi/protocols and its curated domain list at
+https://github.com/DefiLlama/url-directory (the `master/domains.json` file).
+Copyright belongs to the respective data contributors. Responses retain source
+URLs; WalletChan does not present upstream listings as its own verification or
+as a guarantee of site safety. DeFiLlama's extension documents its use of these
+sources at https://github.com/DefiLlama/defillama-extension/tree/prod.
