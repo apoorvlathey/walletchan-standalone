@@ -678,6 +678,12 @@ Chainless `eip155` proposal namespaces are filled with that same visible chain s
 persistent telemetry client identifier must not be enabled in the extension;
 pairing, session relay, and active-session keepalive requests are functional
 transport traffic rather than product analytics.
+The tracked pnpm patch for Core 2.23.9 guards both `EventClient.init()` and its
+analytics sending boundary, since upstream INIT ignores the telemetry flag.
+Disabled INIT never reads the client ID or sends Pulse analytics. The SDK's
+existing local analytics-queue cleanup stays enabled; session/keychain storage
+is not reset. Production-mode installed-artifact tests include an enabled
+positive control so the SDK's test-environment bypass cannot mask a leak.
 
 WalletConnect session methods are account-specific. Bankr, private-key, and
 seed-phrase accounts retain the full supported EOA method set. Ledger and
