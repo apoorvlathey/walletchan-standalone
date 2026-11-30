@@ -1,10 +1,8 @@
 import type { ReactElement } from "react";
 import { Image, type ImageProps } from "@chakra-ui/react";
 
-import {
-  INERT_IMAGE_SRC,
-  useCachedAvatarSrc,
-} from "@/hooks/useCachedAvatarSrc";
+import { INERT_IMAGE_SRC } from "@/hooks/useCachedAvatarSrc";
+import { useSafeImageSources } from "@/hooks/useSafeImageSources";
 
 export interface SafeImageProps
   extends Omit<ImageProps, "src" | "fallbackSrc" | "fallback"> {
@@ -23,16 +21,10 @@ export default function SafeImage({
   src,
   fallbackSrc,
   fallback,
+  onError,
   ...imageProps
 }: SafeImageProps) {
-  const safePrimary = useCachedAvatarSrc(src);
-  const safeFallback = useCachedAvatarSrc(fallbackSrc);
-  const resolved =
-    safePrimary && safePrimary !== INERT_IMAGE_SRC
-      ? safePrimary
-      : safeFallback && safeFallback !== INERT_IMAGE_SRC
-        ? safeFallback
-        : null;
+  const { src: resolved, onError: failSource } = useSafeImageSources(src, fallbackSrc);
 
   if (!resolved && fallback) return fallback;
 
@@ -41,6 +33,7 @@ export default function SafeImage({
       {...imageProps}
       src={resolved || INERT_IMAGE_SRC}
       fallback={fallback}
+      onError={(event) => { failSource(); onError?.(event); }}
     />
   );
 }

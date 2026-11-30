@@ -39,7 +39,7 @@ test("maps configured IPFS, IPNS, and pinned onchain gateway origins", () => {
     zrouter.browserFaviconPageUrl,
     "http://bafy-zrouter.ipfs.gateway.home:9080",
   );
-  assert.match(zrouter.faviconFallbackSrc || "", /zrouter\.eth\.limo/);
+  assert.equal(zrouter.faviconFallbackSrc, null);
   assert.equal(
     getDappOriginDisplay(
       "http://k51-example--name.ipns.gateway.home:9080",

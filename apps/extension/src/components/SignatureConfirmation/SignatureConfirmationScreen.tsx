@@ -23,7 +23,7 @@ export interface SignatureConfirmationScreenProps {
   trailing?: ReactNode;
   origin: string;
   originHostname: string;
-  faviconUrl: string;
+  faviconUrl?: string;
   iconChipBg: string;
   originInitials: string;
   intent: string;

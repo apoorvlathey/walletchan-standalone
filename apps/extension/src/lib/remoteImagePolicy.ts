@@ -44,6 +44,14 @@ export function isAllowedRemoteImageUrl(value: string): boolean {
     }
 
     const hostname = url.hostname.toLowerCase().replace(/\.$/, "");
+    // Old pending requests/bookmarks may still contain these remote lookups.
+    // Reject them here as well as in UI builders, before any fetch or redirect.
+    if (
+      ((hostname === "gstatic.com" || hostname.endsWith(".gstatic.com")) &&
+        /^\/favicon(?:v2)?(?:\/|$)/i.test(url.pathname)) ||
+      ((hostname === "google.com" || hostname.endsWith(".google.com")) &&
+        /^\/s2\/favicons(?:\/|$)/i.test(url.pathname))
+    ) return false;
     return !(
       !hostname ||
       /\.(?:test|invalid|onion)$/.test(

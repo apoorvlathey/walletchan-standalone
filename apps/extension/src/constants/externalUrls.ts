@@ -106,8 +106,6 @@ export const PRIVACY_POOLS_CLOAKED_RELAYER_URL = "https://api.clkd.xyz";
 
 // Remote assets — icons, token images, favicons, and IPFS metadata
 export const WALLETCHAN_ICON_URL = `${WALLETCHAN_SITE_URL}/images/walletchan-icon.png`;
-export const googleFaviconUrl = (domain: string, size = 32) =>
-  `https://t1.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&url=${encodeURIComponent(`https://${domain}`)}&size=${size}`;
 export const USDC_LOGO_URL =
   "https://coin-images.coingecko.com/coins/images/6319/small/usdc.png";
 export const USDT_LOGO_URL = "https://coin-images.coingecko.com/coins/images/325/small/Tether.png";

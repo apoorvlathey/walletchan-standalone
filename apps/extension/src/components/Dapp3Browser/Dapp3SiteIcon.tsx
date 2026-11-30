@@ -1,8 +1,4 @@
-import { useEffect, useState } from "react";
-import {
-  INERT_IMAGE_SRC,
-  useCachedAvatarSrc,
-} from "@/hooks/useCachedAvatarSrc";
+import { useSafeImageSources } from "@/hooks/useSafeImageSources";
 
 interface Dapp3SiteIconProps {
   src?: string | null;
@@ -15,21 +11,8 @@ export default function Dapp3SiteIcon({
   fallbackSrc,
   label,
 }: Dapp3SiteIconProps) {
-  const [failed, setFailed] = useState(false);
-  const safeSrc = useCachedAvatarSrc(src, "ens-cache-browser-image");
-  const safeFallbackSrc = useCachedAvatarSrc(
-    fallbackSrc,
-    "ens-cache-browser-image",
-  );
-  const resolvedSrc =
-    safeSrc && safeSrc !== INERT_IMAGE_SRC && !failed
-      ? safeSrc
-      : safeFallbackSrc && safeFallbackSrc !== INERT_IMAGE_SRC
-        ? safeFallbackSrc
-        : null;
+  const { src: resolvedSrc, onError } = useSafeImageSources(src, fallbackSrc, "ens-cache-browser-image");
   const showImage = !!resolvedSrc;
-
-  useEffect(() => setFailed(false), [safeSrc, safeFallbackSrc]);
 
   return (
     <span
@@ -39,9 +22,9 @@ export default function Dapp3SiteIcon({
       {showImage ? (
         <img
           className="site-favicon"
-          src={resolvedSrc}
+          src={resolvedSrc || undefined}
           alt=""
-          onError={() => setFailed(true)}
+          onError={onError}
         />
       ) : (
         <span className="site-letter">

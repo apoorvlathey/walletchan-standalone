@@ -1,6 +1,6 @@
+import { browserFaviconForHostname } from "@/lib/browserFavicon";
 import { useEffect, useMemo, useState } from "react";
 import { Box, Image, Text } from "@chakra-ui/react";
-import { googleFaviconUrl } from "@/constants/externalUrls";
 import {
   INERT_IMAGE_SRC,
   useCachedAvatarSrc,
@@ -16,7 +16,7 @@ export function RpcEndpointFavicon({
 }) {
   const domain = useMemo(() => getRpcProviderDomain(rpcUrl), [rpcUrl]);
   const faviconUrl = useMemo(
-    () => (domain ? googleFaviconUrl(domain, 64) : null),
+    () => (domain ? browserFaviconForHostname(domain, 64) : null),
     [domain],
   );
   const faviconSrc = useCachedAvatarSrc(faviconUrl);

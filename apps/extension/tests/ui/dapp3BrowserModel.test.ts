@@ -8,7 +8,6 @@ import {
   connectedFavoriteOrigins,
   favoriteDappDisplayUrl,
   favoriteDappBrowserFaviconPageUrl,
-  favoriteDappFaviconFallbackUrl,
   favoriteDappFaviconUrl,
   filterConnectedDapps,
   navigationUrlForTarget,
@@ -146,10 +145,7 @@ test("favorite cards show hostnames and recover local gateway favicon paths", ()
     addedAt: 1,
   };
   assert.equal(favoriteDappDisplayUrl(connectedBookmark), "app.aave.com");
-  assert.match(
-    favoriteDappFaviconUrl(connectedBookmark),
-    /^https:\/\/t1\.gstatic\.com\/faviconV2\?/,
-  );
+  assert.equal(favoriteDappFaviconUrl(connectedBookmark), undefined);
   const ensBookmark = {
     ensName: "zrouter.eth",
     path: "/",
@@ -166,10 +162,7 @@ test("favorite cards show hostnames and recover local gateway favicon paths", ()
     favoriteDappFaviconUrl(ensBookmark),
     "https://zrouter.eth.limo/assets/icon.png?v=2",
   );
-  assert.match(
-    favoriteDappFaviconFallbackUrl(ensBookmark),
-    /url=https%3A%2F%2Fzrouter\.eth\.limo/,
-  );
+
 
   assert.equal(
     favoriteDappFaviconUrl({

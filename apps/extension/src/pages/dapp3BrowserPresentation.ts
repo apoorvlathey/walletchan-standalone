@@ -1,8 +1,8 @@
+import { browserFaviconForHostname } from "@/lib/browserFavicon";
 import {
   ensLimoUrl,
   gnsGatewayUrl,
   web3GatewayUrl,
-  googleFaviconUrl,
 } from "@/constants/externalUrls";
 import type { CachedResolve } from "@/chrome/ensBrowsing/cache";
 import { buildBrowserFaviconUrl } from "@/lib/browserFavicon";
@@ -38,10 +38,10 @@ export function cachedFaviconUrl(site: CachedResolve): string {
   return `${ensLimoUrl(site.ensName)}/favicon.ico`;
 }
 
-export function cachedFaviconFallbackUrl(site: CachedResolve): string {
+export function cachedFaviconFallbackUrl(site: CachedResolve): string | undefined {
   const gatewayUrl = cachedFaviconUrl(site).replace(/\/favicon\.ico$/, "/");
   return (
     buildBrowserFaviconUrl(gatewayUrl) ||
-    googleFaviconUrl(new URL(gatewayUrl).hostname, 64)
+    browserFaviconForHostname(new URL(gatewayUrl).hostname, 64)
   );
 }

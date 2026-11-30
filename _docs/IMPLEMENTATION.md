@@ -2857,8 +2857,9 @@ ERC-4804 address-mode pages do not trigger it.
 The same projection supplies favicon sources across those surfaces: a safe
 cached raster or processed Chrome favicon first, a local asset path projected
 onto the matching public eth.limo/gwei.domains/w3eth.io gateway next, Chrome's
-fixed-size `/_favicon/` endpoint for the exact local page as fallback, and then
-the public favicon service or letter tile. Inline SVG page favicons remain
+fixed-size `/_favicon/` endpoint for the exact page as fallback, and then the
+existing letter tile. Ordinary HTTP(S) sites use that browser-cache projection
+too. No public favicon lookup service is used. Inline SVG page favicons remain
 excluded from renderer image sources. `DappSiteIcon`, `RequestIdentity`, batch
 call identities, pending requests, activity, and watch-asset prompts all
 consume this shared order rather than resolving local dapp icons independently.
@@ -5334,6 +5335,25 @@ uses an inert pixel until `avatarImageCache.ts` has produced a safe raster.
 - `SafeImage.tsx` is the shared renderer primitive for metadata-controlled
   images. Packaged image paths and bounded raster data are allowed directly;
   public HTTPS stays inert until the background returns re-encoded bytes.
+- `useSafeImageSources` shares sequential primary/fallback loading across
+  `SafeImage`, `DappSiteIcon` and `Dapp3SiteIcon`. Fallback fetches start only
+  after primary fetch/decode or DOM loading fails. Source changes cannot paint
+  the prior site's resolved image. Cache/transport failures use existing local
+  placeholders and do not block wallet actions.
+- `browserFavicon.ts` builds only same-extension Chromium `/_favicon/` cache
+  URLs for bounded credential-free HTTP(S) pages. It never fetches a page or
+  constructs a public lookup URL; Firefox/non-extension previews return no
+  browser-cache source. RPC settings project only the already-filtered provider
+  hostname, never RPC paths, query strings or credentials.
+- `remoteImagePolicy.ts` rejects Google favicon-service URLs, including legacy
+  saved metadata and redirect targets, before privileged fetches. Pending
+  requests, history, permissions, bookmarks and image-cache schemas are unchanged;
+  existing users need no migration. Explicit directory logos and safe
+  site-supplied imagery still use the bounded raster pipeline.
+- `tests/preview/faviconPrivacy.test.ts` checks actual React image primitives in
+  Chromium with captured image-cache messages and blocked external requests.
+  `tests/avatar/faviconPrivacy.test.ts` covers legacy lookup rejection and
+  browser-cache URL/unsupported-browser behavior.
 - `tokens/nftMetadata.ts` resolves onchain tokenURI metadata under the same public
   HTTPS and manual-redirect policy. JSON is streamed under 256 KiB, inline
   data/name/description fields are bounded, and SVG/HTML image markup is
@@ -7154,7 +7174,7 @@ The list shows both transaction and signature requests. Each request shows:
 
 ### Origin Favicon Styling
 
-Origin favicons are displayed with a white background container to handle transparent icons. Falls back to Google's favicon service if no favicon is available.
+Origin favicons retain the existing icon container and letter fallback. Missing icons use the browser cache when supported; no third-party favicon lookup is made.
 
 ### Homepage Layout
 

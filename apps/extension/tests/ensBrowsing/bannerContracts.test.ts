@@ -82,6 +82,8 @@ test("local gateway pages use Chrome's processed favicon endpoint", () => {
     ),
   );
   for (const value of [
+    "https://app.example/icon",
+    "http://127.0.0.1:8080/icon",
     "https://zrouter.eth.limo/",
     "https://zrouter.eth.link/",
     "https://apoorv.gwei.domains/",
@@ -93,10 +95,6 @@ test("local gateway pages use Chrome's processed favicon endpoint", () => {
     );
   }
   for (const value of [
-    "https://app.example/icon",
-    "https://eth.limo/",
-    "https://zrouter.eth.limo.attacker.example/",
-    "http://127.0.0.1:8080/icon",
     "javascript:alert(1)",
   ]) {
     assert.equal(
