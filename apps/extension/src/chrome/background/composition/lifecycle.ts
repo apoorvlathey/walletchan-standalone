@@ -1,3 +1,4 @@
+import { registerIdentityPorts } from "../lifecycle/identityPorts";
 import { startBunkerReconciliation } from "../../safeBunker/reconciliation";
 import { migrateTabAccountStorage } from "../../accounts/tabSelectionRepository";
 /** Chrome listener registration and immediate startup composition. */
@@ -190,6 +191,8 @@ export function registerBackgroundLifecycle(
     delay: (milliseconds) =>
       new Promise((resolve) => setTimeout(resolve, milliseconds)),
   });
+
+  registerIdentityPorts();
 
   registerTrustedUiPortLifecycle({
     connectEvent: chrome.runtime.onConnect,

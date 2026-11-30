@@ -1,3 +1,4 @@
+import { useVisibleIdentityAddresses } from "@/hooks/useVisibleIdentityAddresses";
 import {
   useCallback,
   useEffect,
@@ -48,7 +49,10 @@ export default function DappConnectionAccountSelector({
   const seedGroupMap = useSeedGroupMap(accounts);
   const accountTriggerRef = useRef<HTMLDivElement>(null);
   const pickerRef = useRef<HTMLDivElement>(null);
-  const { getDisplayName, getEnsAvatar, getSecondaryIdentity } = useAccountIdentityLabels(accounts, chainId);
+  const visibleAddresses = useVisibleIdentityAddresses(pickerRef, isPickerOpen);
+  const { getDisplayName, getEnsAvatar, getSecondaryIdentity } = useAccountIdentityLabels(accounts, chainId, {
+    resolveAddresses: [account.address, ...visibleAddresses], priorityAddress: account.address,
+  });
 
   const closePicker = useCallback((restoreFocus = true) => {
     setIsPickerOpen(false);

@@ -231,27 +231,27 @@ async function resolveAvatars(names: Map<string, string | null>): Promise<Map<st
     getBaseNameServiceClient(),
     getMegaNameServiceClient(),
   ]);
-  const ensCandidates = named.filter(([, name]) => !/\.(?:wei|gwei|mega)$/iu.test(name));
+  const ensCandidates = named.filter(([, name]) => !/\.(?:wei|gwei|mega|base\.eth)$/iu.test(name));
   const basenameCandidates = named.filter(([, name]) => name.toLowerCase().endsWith(".base.eth"));
   const gweiCandidates = named.filter(([, name]) => name.toLowerCase().endsWith(".gwei"));
   const megaCandidates = named.filter(([, name]) => name.toLowerCase().endsWith(".mega"));
 
   const [ensResults, basenameResults, gweiIdResults, megaResults] = await Promise.all([
-    mainnetClient.multicall({ contracts: ensCandidates.map(([, name]) => normalizedEnsAvatarCall(name)), allowFailure: true, multicallAddress: MULTICALL3_ADDRESS }).catch(() => []),
-    baseClient.multicall({ contracts: basenameCandidates.map(([, name]) => ({ address: BASENAME_L2_RESOLVER_ADDRESS, abi: L2ResolverAbi, functionName: "text" as const, args: [namehash(name), "avatar"] as const })), allowFailure: true, multicallAddress: MULTICALL3_ADDRESS }).catch(() => []),
-    mainnetClient.multicall({ contracts: gweiCandidates.map(([, name]) => ({ address: GWEI_CONTRACT as Address, abi: GWEI_AVATAR_ABI, functionName: "computeId" as const, args: [name] as const })), allowFailure: true, multicallAddress: MULTICALL3_ADDRESS }).catch(() => []),
-    megaClient.multicall({ contracts: megaCandidates.map(([, name]) => ({ address: MEGA_NAMES_CONTRACT, abi: megaNamesAbi, functionName: "text" as const, args: [BigInt(namehash(name.toLowerCase())), "avatar"] as const })), allowFailure: true, multicallAddress: MULTICALL3_ADDRESS }).catch(() => []),
+    ensCandidates.length ? mainnetClient.multicall({ contracts: ensCandidates.map(([, name]) => normalizedEnsAvatarCall(name)), allowFailure: true, multicallAddress: MULTICALL3_ADDRESS }).catch(() => []) : [],
+    basenameCandidates.length ? baseClient.multicall({ contracts: basenameCandidates.map(([, name]) => ({ address: BASENAME_L2_RESOLVER_ADDRESS, abi: L2ResolverAbi, functionName: "text" as const, args: [namehash(name), "avatar"] as const })), allowFailure: true, multicallAddress: MULTICALL3_ADDRESS }).catch(() => []) : [],
+    gweiCandidates.length ? mainnetClient.multicall({ contracts: gweiCandidates.map(([, name]) => ({ address: GWEI_CONTRACT as Address, abi: GWEI_AVATAR_ABI, functionName: "computeId" as const, args: [name] as const })), allowFailure: true, multicallAddress: MULTICALL3_ADDRESS }).catch(() => []) : [],
+    megaCandidates.length ? megaClient.multicall({ contracts: megaCandidates.map(([, name]) => ({ address: MEGA_NAMES_CONTRACT, abi: megaNamesAbi, functionName: "text" as const, args: [BigInt(namehash(name.toLowerCase())), "avatar"] as const })), allowFailure: true, multicallAddress: MULTICALL3_ADDRESS }).catch(() => []) : [],
   ]) as [BatchResult[], BatchResult[], BatchResult[], BatchResult[]];
 
   const gweiWithIds = gweiCandidates.flatMap((entry, index) => {
     const id = successfulResult(gweiIdResults, index);
     return typeof id === "bigint" && id !== 0n ? [[entry, id] as const] : [];
   });
-  const gweiAvatarResults = await mainnetClient.multicall({
+  const gweiAvatarResults = (gweiWithIds.length ? await mainnetClient.multicall({
     contracts: gweiWithIds.map(([, id]) => ({ address: GWEI_CONTRACT as Address, abi: GWEI_AVATAR_ABI, functionName: "text" as const, args: [id, "avatar"] as const })),
     allowFailure: true,
     multicallAddress: MULTICALL3_ADDRESS,
-  }).catch(() => []) as BatchResult[];
+  }).catch(() => []) : []) as BatchResult[];
 
   const ensRecords = new Map<string, string>();
   ensCandidates.forEach(([address], index) => {
@@ -276,24 +276,38 @@ async function resolveAvatars(names: Map<string, string | null>): Promise<Map<st
   return avatars;
 }
 
+/** Every on-chain group belongs to exactly one address, including avatar follow-ups. */
+export async function resolveEnsIdentityForAccount(
+  address: Address,
+  knownNames: ReadonlyMap<string, string> = new Map(),
+  chainId = 1,
+  onName?: (identity: BatchEnsIdentity) => void,
+  isNeeded: () => boolean = () => true,
+): Promise<BatchEnsIdentity> {
+  const key = address.toLowerCase();
+  const names = await resolvePrimaryNames([address], knownNames, chainId);
+  const candidate = names.get(key);
+  if (candidate && !await isNameForAddress(candidate, address, chainId)) names.set(key, null);
+  const name = names.get(key) ?? null;
+  if (!isNeeded()) throw new Error("Identity lookup cancelled");
+  onName?.({ name, avatar: null });
+  const avatars = await resolveAvatars(names);
+  return { name, avatar: avatars.get(key) ?? null };
+}
+
+/** Compatibility API: partition before constructing any calldata. */
 export async function resolveEnsIdentitiesBatch(
   addresses: Address[],
   knownNames: ReadonlyMap<string, string> = new Map(),
   chainId = 1,
 ): Promise<Map<string, BatchEnsIdentity>> {
   const unique = [...new Map(addresses.map((address) => [address.toLowerCase(), address])).values()];
-  const names = await resolvePrimaryNames(unique, knownNames, chainId);
-  // Bounded verification includes service fallbacks and untrusted contact hints.
-  for (let offset = 0; offset < unique.length; offset += 4) {
-    await Promise.all(unique.slice(offset, offset + 4).map(async (address) => {
-      const key = address.toLowerCase();
-      const name = names.get(key);
-      if (name && !await isNameForAddress(name, address, chainId)) names.set(key, null);
+  const results = new Map<string, BatchEnsIdentity>();
+  // Bounded across accounts; parallel service calls inside one account remain fast.
+  for (let offset = 0; offset < unique.length; offset += 2) {
+    await Promise.all(unique.slice(offset, offset + 2).map(async (address) => {
+      results.set(address.toLowerCase(), await resolveEnsIdentityForAccount(address, knownNames, chainId));
     }));
   }
-  const avatars = await resolveAvatars(names);
-  return new Map(unique.map((address) => {
-    const key = address.toLowerCase();
-    return [key, { name: names.get(key) ?? null, avatar: avatars.get(key) ?? null }];
-  }));
+  return results;
 }

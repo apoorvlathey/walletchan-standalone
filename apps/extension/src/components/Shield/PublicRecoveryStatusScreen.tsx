@@ -26,10 +26,12 @@ export default function PublicRecoveryStatusScreen({
   onUnlockRequired,
 }: PublicRecoveryStatusScreenProps) {
   const requestedRef = useRef(false);
-  const accountIdentity = useAccountIdentityLabels(accounts, SHIELDED_ETH_CHAIN_ID);
   const { initialization, retry } = useShieldInitialization();
   const recovery = usePublicRecovery(() => {}, onUnlockRequired);
   const { inspect: inspectRecovery } = recovery;
+  const accountIdentity = useAccountIdentityLabels(accounts, SHIELDED_ETH_CHAIN_ID, {
+    resolveAddresses: recovery.previews.map((preview) => preview.accountAddress),
+  });
 
   useEffect(() => {
     if (requestedRef.current || initialization.status !== "ready") return;

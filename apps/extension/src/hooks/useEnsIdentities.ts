@@ -20,10 +20,15 @@ interface UseEnsIdentitiesReturn {
   refreshAddress: (address: string) => Promise<void>;
 }
 
-function useNetworkEnsIdentities(addresses: string[], chainId = 1): UseEnsIdentitiesReturn {
+export interface EnsIdentityDemand {
+  /** Read all requested cache entries, but only resolve this subset over the network. */
+  resolveAddresses?: string[];
+  priorityAddress?: string;
+}
+
+function useNetworkEnsIdentities(addresses: string[], chainId = 1, demand: EnsIdentityDemand = {}): UseEnsIdentitiesReturn {
   const [identities, setIdentities] = useState<Map<string, EnsIdentity>>(new Map());
   const [isLoading, setIsLoading] = useState(false);
-  const resolvedRef = useRef<Set<string>>(new Set());
 
   const [resolvedChain, setResolvedChain] = useState(chainId);
   const chainRef = useRef(chainId);
@@ -34,6 +39,9 @@ function useNetworkEnsIdentities(addresses: string[], chainId = 1): UseEnsIdenti
     .map((a) => a.toLowerCase())
     .sort()
     .join(",");
+
+  const demandKey = (demand.resolveAddresses ?? addresses).map((a) => a.toLowerCase()).sort().join(",");
+  const priorityAddress = demand.priorityAddress?.toLowerCase();
 
   // Listen for storage changes so refreshes from other UI surfaces
   // (e.g. AccountSettings' "Refresh ENS Data") propagate immediately.
@@ -78,9 +86,10 @@ function useNetworkEnsIdentities(addresses: string[], chainId = 1): UseEnsIdenti
 
   useEffect(() => {
     let cancelled = false;
-    resolvedRef.current.clear();
+    const controller = new AbortController();
+    const requested = new Set(demandKey.split(","));
     setIsLoading(false);
-    setIdentities(new Map());
+    if (resolvedChain !== chainId) setIdentities(new Map());
     setResolvedChain(chainId);
 
     async function loadAndResolve() {
@@ -100,49 +109,55 @@ function useNetworkEnsIdentities(addresses: string[], chainId = 1): UseEnsIdenti
         if (cached && !cached.needsAvatar) {
           newIdentities.set(lower, { name: cached.name, avatar: cached.avatar });
         }
-        if (!cached || !isCacheValid(cached)) {
-          // Only resolve if we haven't already started resolving in this session
-          if (!resolvedRef.current.has(lower)) {
-            staleAddresses.push(addr);
-          }
-        }
+        if (requested.has(lower) && (!cached || !isCacheValid(cached))) staleAddresses.push(addr);
       }
 
       if (!cancelled) {
-        setIdentities(newIdentities);
+        setIdentities((previous) => new Map([
+          ...(resolvedChain === chainId ? [...previous].filter(([address]) => addressesKey.split(",").includes(address)) : []),
+          ...newIdentities,
+        ]));
       }
 
       if (staleAddresses.length > 0) {
         if (!cancelled) setIsLoading(true);
 
-        // Mark as being resolved
-        for (const addr of staleAddresses) {
-          resolvedRef.current.add(addr.toLowerCase());
-        }
-
-        const results = await resolveAndCacheIdentities(staleAddresses, chainId).catch(() => new Map());
-
-        if (!cancelled) {
-          setIdentities((prev) => {
-            const updated = new Map(prev);
-            staleAddresses.forEach((addr) => {
-              const lower = addr.toLowerCase();
-              const result = results.get(lower);
-              if (result) updated.set(lower, result);
+        // Each result (and verified name) paints independently of slower avatars/accounts.
+        await Promise.all(staleAddresses.map(async (addr) => {
+          const lower = addr.toLowerCase();
+          const publish = (identity: EnsIdentity) => {
+            if (cancelled) return;
+            setIdentities((prev) => new Map(prev).set(lower, identity));
+          };
+          try {
+            const results = await resolveAndCacheIdentities([addr], chainId, {
+              signal: controller.signal,
+              priority: lower === priorityAddress ? 0 : 1,
+              onName: (identity) => {
+                if (cancelled) return;
+                setIdentities((previous) => {
+                  const cached = previous.get(lower);
+                  return new Map(previous).set(lower, {
+                    ...identity, avatar: cached?.name === identity.name ? cached.avatar : null,
+                  });
+                });
+              },
             });
-            return updated;
-          });
-          setIsLoading(false);
-        }
+            const result = results.get(lower);
+            if (result) publish(result);
+          } catch { /* Cached labels remain available when offline or cancelled. */ }
+        }));
+        if (!cancelled) setIsLoading(false);
       }
     }
 
-    loadAndResolve();
+    void loadAndResolve().catch(() => { if (!cancelled) setIsLoading(false); });
 
     return () => {
       cancelled = true;
+      controller.abort();
     };
-  }, [addressesKey, chainId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [addressesKey, demandKey, chainId, priorityAddress]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const refreshAddress = useCallback(async (address: string) => {
     const lower = address.toLowerCase();
@@ -167,7 +182,7 @@ function useNetworkEnsIdentities(addresses: string[], chainId = 1): UseEnsIdenti
 /** Known wallets and saved contacts retain their mainnet profile on every network.
  * This is display-only; forward payment resolution still uses the selected chain.
  */
-export function useEnsIdentities(addresses: string[], chainId = 1): UseEnsIdentitiesReturn {
+export function useEnsIdentities(addresses: string[], chainId = 1, demand: EnsIdentityDemand = {}): UseEnsIdentitiesReturn {
   const { contacts, isLoading: contactsLoading } = useAddressContacts();
   const [accountAddresses, setAccountAddresses] = useState<string[] | null>(null);
   const needsMembership = chainId !== 1;
@@ -205,8 +220,8 @@ export function useEnsIdentities(addresses: string[], chainId = 1): UseEnsIdenti
       requested.filter((address) => chainId !== 1 && ready && !known.has(address)),
     ];
   }, [addressesKey, chainId, ready, known]);
-  const profile = useNetworkEnsIdentities(profiles, 1);
-  const network = useNetworkEnsIdentities(external, chainId);
+  const profile = useNetworkEnsIdentities(profiles, 1, demand);
+  const network = useNetworkEnsIdentities(external, chainId, demand);
   const identities = useMemo(() => {
     const identities = new Map<string, EnsIdentity>();
     for (const address of profiles) {

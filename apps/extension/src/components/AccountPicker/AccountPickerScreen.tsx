@@ -1,3 +1,4 @@
+import { useVisibleIdentityAddresses } from "@/hooks/useVisibleIdentityAddresses";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AddIcon, ExternalLinkIcon, SettingsIcon } from "@chakra-ui/icons";
 import { Flex, IconButton, Text } from "@chakra-ui/react";
@@ -55,6 +56,7 @@ export default function AccountPickerScreen({
   const [reorderError, setReorderError] = useState<string | null>(null);
   const pickerRef = useRef<HTMLDivElement>(null);
   const activeAccountRowRef = useRef<HTMLElement | null>(null);
+  const visibleAddresses = useVisibleIdentityAddresses(pickerRef);
   const seedGroupMap = useSeedGroupMap(accounts);
   const {
     identities,
@@ -62,7 +64,9 @@ export default function AccountPickerScreen({
     getDisplayName,
     getEnsAvatar,
     getSecondaryIdentity,
-  } = useAccountIdentityLabels(accounts);
+  } = useAccountIdentityLabels(accounts, 1, {
+    resolveAddresses: visibleAddresses, priorityAddress: activeAccount?.address,
+  });
 
   const normalizedQuery = query.trim().toLowerCase();
   const filteredAccounts = useMemo(() => {

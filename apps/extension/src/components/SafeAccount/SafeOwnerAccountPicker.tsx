@@ -1,3 +1,4 @@
+import { useVisibleIdentityAddresses } from "@/hooks/useVisibleIdentityAddresses";
 import { ChevronRightIcon, ExternalLinkIcon } from "@chakra-ui/icons";
 import { Flex, IconButton, Text } from "@chakra-ui/react";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -45,12 +46,15 @@ export function SafeOwnerAccountPicker({
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const pickerRef = useRef<HTMLDivElement>(null);
+  const visibleAddresses = useVisibleIdentityAddresses(pickerRef, isPickerOpen);
   const seedGroupMap = useSeedGroupMap(accounts);
   const {
     getDisplayName,
     getEnsAvatar,
     getSecondaryIdentity,
-  } = useAccountIdentityLabels(accounts);
+  } = useAccountIdentityLabels(accounts, 1, {
+    resolveAddresses: [...visibleAddresses, ...accounts.filter((a) => a.id === selectedAccountId).map((a) => a.address)],
+  });
   const selectedAccount = accounts.find(
     (account) => account.id === selectedAccountId,
   );

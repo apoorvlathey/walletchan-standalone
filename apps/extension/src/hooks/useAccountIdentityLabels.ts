@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from "react";
 import type { Account } from "@/chrome/types";
 import { useAddressContacts } from "@/hooks/useAddressContacts";
-import { useEnsIdentities } from "@/hooks/useEnsIdentities";
+import { useEnsIdentities, type EnsIdentityDemand } from "@/hooks/useEnsIdentities";
 import {
   getAccountPickerDisplayName,
   getAccountPickerSecondaryIdentity,
@@ -9,9 +9,9 @@ import {
 
 // Account management has no payment network: retain the established L1 profile.
 // Selected networks never change this account-management identity.
-export function useAccountIdentityLabels(accounts: Account[], _chainId = 1) {
+export function useAccountIdentityLabels(accounts: Account[], _chainId = 1, demand: EnsIdentityDemand = {}) {
   const addresses = useMemo(() => accounts.map((account) => account.address), [accounts]);
-  const { identities } = useEnsIdentities(addresses);
+  const { identities } = useEnsIdentities(addresses, 1, demand);
   const { contacts } = useAddressContacts();
   const contactLabels = useMemo(
     () => new Map(contacts.map((contact) => [contact.address.toLowerCase(), contact.label])),

@@ -1317,7 +1317,7 @@ not yet send Trezor clear-signing metadata.
   `addSeedPhraseGroup`; backing out before submission persists nothing. The
   generated phrase starts concealed, and an amber backup checkbox in the
   sticky action region must be checked before Continue advances to naming.
-- **Address picker (shared)**: `components/SeedAddressPicker.tsx` is the single picker UI used by both flows: (1) new-import in `SeedPhraseSetup`, and (2) "Derive Addresses" on an existing seed group in `AddAccount`. Each row renders avatar (ENS or blockie), ENS name, BIP44 index, truncated address, portfolio USD total (`fetchPortfolio`, aborted on unmount), a copy button, and an Etherscan-mainnet link. Selected new addresses use the amber commitment checkbox treatment, and the import/derive submit action uses `brand`. The picker calls the background `previewSeedAddresses` handler, which accepts EITHER a raw `mnemonic` (import flow, no auth) OR a `seedGroupId` (existing-group flow, decrypts the stored mnemonic — requires an unlocked master session, including biometric). Paginates 5 at a time. Existing-group mode initial-fetches `0..maxExistingIndex + 5` so users see their already-added real accounts in context (locked as "added"). `addSeedPhraseGroup` and `deriveSeedAccount` both accept `indices: number[]` — bankr/seed collisions are silently skipped, PK collisions still convert in place, and view-only impersonators are ignored so they can coexist with imported seed accounts. `addSeedPhraseGroup` prevalidates that at least one selected index can be imported or converted before creating a seed group or writing `mnemonicVault`; duplicate-only imports fail without persisting seed material. Generate flow is unchanged (always derives index 0; nothing to discover on a fresh mnemonic).
+- **Address picker (shared)**: `components/SeedAddressPicker.tsx` is the single picker UI used by both flows: (1) new-import in `SeedPhraseSetup`, and (2) "Derive Addresses" on an existing seed group in `AddAccount`. Each row renders avatar (ENS or blockie), ENS name, BIP44 index, truncated address, portfolio USD total (selected addresses only by default; explicit “Check all balances” discovery is sequential and aborted on unmount), a copy button, and an Etherscan-mainnet link. Selected new addresses use the amber commitment checkbox treatment, and the import/derive submit action uses `brand`. The picker calls the background `previewSeedAddresses` handler, which accepts EITHER a raw `mnemonic` (import flow, no auth) OR a `seedGroupId` (existing-group flow, decrypts the stored mnemonic — requires an unlocked master session, including biometric). Paginates 5 at a time. Existing-group mode initial-fetches `0..maxExistingIndex + 5` so users see their already-added real accounts in context (locked as "added"). `addSeedPhraseGroup` and `deriveSeedAccount` both accept `indices: number[]` — bankr/seed collisions are silently skipped, PK collisions still convert in place, and view-only impersonators are ignored so they can coexist with imported seed accounts. `addSeedPhraseGroup` prevalidates that at least one selected index can be imported or converted before creating a seed group or writing `mnemonicVault`; duplicate-only imports fail without persisting seed material. Generate flow is unchanged (always derives index 0; nothing to discover on a fresh mnemonic).
 
 #### PK → Seed Phrase Account Conversion
 
@@ -5091,7 +5091,7 @@ Transaction confirmation includes a "Simulate on Tenderly" button:
 
 ## ENS/Basename/WNS/GNS/Mega Identity Resolution
 
-Accounts in the dropdown automatically resolve ENS names, Basenames, WNS `.wei` names, GNS `.gwei` names, MegaNames `.mega` names, and avatars. Results are cached in `chrome.storage.local` for 6 hours.
+Account identity surfaces resolve ENS names, Basenames, WNS `.wei` names, GNS `.gwei` names, MegaNames `.mega` names, and avatars on demand. Results, including misses, are cached in `chrome.storage.local` for 6 hours.
 
 ### Network-qualified resolution
 
@@ -5122,7 +5122,7 @@ The shared address pill requires an explicit chain ID from its caller.
 
 The existing `ensIdentityCache` storage key now holds entries keyed by
 `chainId:lowercaseAddress`. Legacy address-only entries are not reused. Expired
-entries and unverified name hints are hidden while fresh resolution runs.
+complete entries remain visible while refreshing; unverified name hints remain hidden until forward verification.
 Transaction history snapshots add `counterpartyEnsChainId`; old unqualified ENS
 labels are not used as verified history labels. User-authored contact/account
 labels remain fixed labels for their stored addresses, not payment resolution.
@@ -5134,9 +5134,35 @@ ENS (for the requested network, resolved through Ethereum mainnet) takes precede
 1. **Name**: ENS name > Basename > WNS `.wei` name > GNS `.gwei` name > MegaNames `.mega` name > truncated address
 2. **Avatar**: ENS avatar (when ENS name exists) > Basename avatar (when only Basename exists) > GNS avatar text record (when only a GNS name exists) > Mega avatar (when only Mega name exists) > BankrAvatar (Bankr accounts) > BlockieAvatar (wallet-account fallback only). WNS names have no avatar support.
 
-Normal cache misses are resolved through per-chain Multicall3 batches in
-`ensBatchIdentity.ts`; explicit single-address refreshes retain the parallel
-`resolveEnsIdentity()` path in `ensUtils.ts`. If ENS name exists, ENS avatar is
+Cache misses and manual refreshes use the background-owned `account-identity`
+port and `chrome/identity/resolutionQueue.ts`. The exact wallet-UI sender check
+also applies to onboarding; page/content-script/browsing documents cannot use
+this port. Each port subscribes to one address and chain. Jobs are deduplicated
+across popup, sidepanel and onboarding, run at most two accounts concurrently,
+and prioritize the active account ahead of queued row enrichment. Disconnect
+removes demand; jobs with no subscribers are discarded before starting, and
+running name lookups check demand before starting avatar enrichment. Already
+sent requests may finish. The queue is bounded to 128 jobs.
+
+`ensBatchIdentity.ts` constructs each chain's Multicall from exactly one account.
+The compatibility array API partitions addresses before building calldata.
+Both Viem client Multicall aggregation and HTTP JSON-RPC batching are explicitly
+disabled, including forward checks, L2 fallbacks and NFT avatar follow-ups.
+Verified names publish immediately, before avatar enrichment completes; each
+account's final result updates independently. A fresh cache hit sends no RPC.
+
+Closed account, connection and Safe-owner selectors resolve only their selected
+account. Opening these pickers resolves visible rows using IntersectionObserver;
+scrolling/filtering removes queued demand while all cached labels remain readable.
+Send's closed recipient picker reads cached identities without querying every
+other wallet account or saved contact. Seed selection derives locally, enriches
+visible names, checks selected portfolios sequentially, and requires explicit
+“Check all balances” for discovery across loaded candidates. Unchecked or unavailable balances
+leave the balance area blank. These changes prevent explicit
+cross-account request bundling; the same provider can still correlate separate
+requests by timing or IP address.
+
+ If ENS name exists, ENS avatar is
 fetched; Basename avatar is only fetched when no ENS name is found; GNS and Mega
 avatars are fetched through their `text(tokenId, "avatar")` records when their
 names win resolution priority. WNS names have no avatar support. Shared request
@@ -5159,19 +5185,14 @@ user's account list.
 ### Architecture
 
 ```
-AccountSwitcher.tsx
-  └── useEnsIdentities(addresses)         # React hook
-        └── ensIdentityCache.ts           # Cache read/write (chrome.storage.local)
-              ├── ensBatchIdentity.ts     # Multicall reverse-name/avatar enrichment
-              └── ensUtils.ts             # Single-identity/manual-refresh RPC calls
-                    ├── getEnsName()      # mainnet reverse resolution
-                    ├── getBasename()     # Base L2 reverse resolution
-                    ├── getWeiName()      # WNS/GNS reverse resolution (via wei.ts SDK)
-                    ├── getMegaName()     # MegaNames reverse resolution (MegaETH chain 4326)
-                    ├── getEnsAvatar()    # mainnet avatar lookup
-                    ├── getBasenameAvatar() # Base L2 avatar lookup
-                    ├── getGweiAvatar()   # GNS avatar text-record lookup
-                    └── getMegaAvatar()   # MegaNames avatar lookup (text record)
+AccountSwitcher / account and recipient pickers
+  └── useEnsIdentities(addresses, chainId, demand)
+        ├── ensIdentityCache.ts             # Compatible six-hour display cache
+        └── ensIdentityRequest.ts           # One-address port subscription
+              └── lifecycle/identityPorts.ts # Trusted UI validation
+                    └── identity/resolutionQueue.ts # Shared, bounded demand
+                          └── ensBatchIdentity.ts    # One-account calldata
+                                └── ensUtils.ts      # Non-batching clients
 ```
 
 ### Cache
@@ -5181,9 +5202,9 @@ AccountSwitcher.tsx
   the UI refreshes them in the background; expiry does not blank names or avatars.
   Partial name hints still wait for verification. This display cache does not
   authorize payment-address resolution.
-- **Schema**: `Record<lowercaseAddress, { name, avatar, resolvedAt, needsAvatar? }>`
+- **Schema**: `Record<chainId:lowercaseAddress, { name, avatar, resolvedAt, needsAvatar?, reverseVersion? }>`
 - **Forward-name hint**: Add contact may write `needsAvatar: true`; the next
-  batch keeps that name and fetches only its avatar before clearing the flag.
+  lookup forward-verifies that name and then fetches its avatar before clearing the flag.
 - **Manual refresh**: "Refresh ENS Data" button in Account Settings forces re-resolution (ignores cache)
 
 ### Remote Image Sanitization
@@ -5225,7 +5246,7 @@ uses an inert pixel until `avatarImageCache.ts` has produced a safe raster.
 | ----------------------------------------- | --------------------------------------------------------------------------- |
 | `src/lib/ensUtils.ts`                     | ENS/Basename/WNS/GNS/Mega name + avatar resolution, `resolveEnsIdentity()`  |
 | `src/lib/ensBatchIdentity.ts`             | Per-chain Multicall3 reverse-name and avatar-record resolution              |
-| `src/lib/ensIdentityCache.ts`             | Cache read/write, batch refresh, and forward-name hint seeding              |
+| `src/lib/ensIdentityCache.ts`             | Cache read/write, worker subscription, and forward-name hint seeding              |
 | `src/utils/wei.ts`                        | Wei/Gwei Name Service SDK — forward/reverse `.wei` and `.gwei` resolution   |
 | `src/utils/mega.ts`                       | MegaNames utility — ABI, constants, `isMega()` for `.mega` resolution       |
 | `src/hooks/useEnsIdentities.ts`           | React hook: loads cache, resolves stale entries, exposes `refreshAddress()` |

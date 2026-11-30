@@ -32,7 +32,9 @@ export function useTransferRecipient({
     excluded.add(fromAddress.toLowerCase());
     return contacts.filter((contact) => !excluded.has(contact.address.toLowerCase()));
   }, [accounts, contacts, fromAddress]);
-  const { contactIdentities: recipientContactIdentities } = useAddressContactIdentities(eligibleRecipientContacts, chainId);
+  const { contactIdentities: recipientContactIdentities } = useAddressContactIdentities(eligibleRecipientContacts, chainId, {
+    resolveAddresses: isRecipientPickerOpen ? eligibleRecipientContacts.map((contact) => contact.address) : [],
+  });
   const contactIdentitiesByAddress = useMemo(
     () => new Map(recipientContactIdentities.map((identity) => [identity.contact.address.toLowerCase(), identity])),
     [recipientContactIdentities],
@@ -50,7 +52,9 @@ export function useTransferRecipient({
     () => otherAccounts.map((account) => account.address),
     [otherAccounts],
   );
-  const { identities } = useEnsIdentities(otherAccountAddresses);
+  const { identities } = useEnsIdentities(otherAccountAddresses, 1, {
+    resolveAddresses: isRecipientPickerOpen ? otherAccountAddresses : [],
+  });
   const contactLabels = useMemo(
     () => new Map(contacts.map((contact) => [contact.address.toLowerCase(), contact.label])),
     [contacts],
