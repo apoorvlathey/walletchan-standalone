@@ -52,10 +52,7 @@ import {
   hasUnresolvedSponsoredTransferIntent,
   withSponsoredTransferOperation,
 } from "../../sponsoredTransfers/intentStorage";
-import {
-  WALLET_SECRET_OPERATION_LOCK_KEY,
-  withStorageLock,
-} from "../../storageLock";
+import { WALLET_SECRET_OPERATION_LOCK_KEY, withStorageLock } from "../../storageLock";
 import { isTrustedWalletUiSender } from "../../trustedWalletUiSender";
 import {
   handleAddPrivateKeyAccount,

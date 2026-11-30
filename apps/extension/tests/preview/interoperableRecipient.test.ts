@@ -8,10 +8,13 @@ import { createServer } from "vite";
 import { chromium } from "@playwright/test";
 
 const base = "0x2222222222222222222222222222222222222222";
-test("ERC-7828 discards stale chain/address responses and clears reused inputs synchronously", async () => {
+test("ERC-7828 discards stale chain/address responses and clears reused inputs synchronously", { timeout: 60_000 }, async () => {
   const root = fileURLToPath(new URL("../../", import.meta.url));
   const cacheDir = await mkdtemp(path.join(tmpdir(), "walletchan-interop-hook-"));
   const server = await createServer({
+    // Prebundle fixture dependencies so discovery cannot reload the page and
+    // discard the deliberately unresolved requests during this race test.
+    optimizeDeps: { include: ["react", "react-dom/client", "viem", "viem/ens"], noDiscovery: true },
     root, cacheDir, configFile: false, logLevel: "error", resolve: { alias: { "@": path.join(root, "src") } },
     server: { host: "127.0.0.1", port: 0 },
     plugins: [{

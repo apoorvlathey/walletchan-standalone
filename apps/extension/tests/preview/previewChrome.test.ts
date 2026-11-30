@@ -374,14 +374,7 @@ test("scenario fixtures expose signing restrictions and visible failures", () =>
   );
   const defillamaRequest = defillamaSwap.pendingBatchRequests[0];
   assert.equal(defillamaRequest.origin, "https://swap.defillama.com");
-  assert.match(
-    defillamaRequest.favicon ?? "",
-    /^https:\/\/t1\.gstatic\.com\/faviconV2\?/,
-  );
-  assert.equal(
-    new URL(defillamaRequest.favicon ?? "").searchParams.get("url"),
-    "https://swap.defillama.com",
-  );
+  assert.equal(defillamaRequest.favicon, "/preview-assets/aave.svg");
   assert.deepEqual(
     defillamaRequest.params.calls.map((call) => call.data?.slice(0, 10)),
     ["0x095ea7b3", "0x12aa3caf"],

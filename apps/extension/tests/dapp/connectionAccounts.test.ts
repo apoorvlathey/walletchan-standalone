@@ -178,6 +178,7 @@ test("the open connection picker offers every account without a Safe capability 
     (id: string) => {
       if (id === "react") return hooks;
       if (id.endsWith("useAccountIdentityLabels")) return { useAccountIdentityLabels: () => identities };
+      if (id.endsWith("useVisibleIdentityAddresses")) return { useVisibleIdentityAddresses: () => [] };
       if (id.endsWith("useSeedGroupMap")) return { useSeedGroupMap: () => ({}) };
       if (id.endsWith("accountIdentityLabels")) return { getWalletTypeLabel: (account: any) => account.type };
       if (id.endsWith("accountExplorerUtils")) return { getDefaultAccountExplorerUrl: () => "https://example.com" };
