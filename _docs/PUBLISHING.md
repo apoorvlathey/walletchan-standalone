@@ -93,6 +93,12 @@ release source; rebuild if the merged source differs from the validated branch.
 
 ### 2. GitHub Actions builds the release
 
+The repository Actions secret `VITE_DEFILLAMA_SEARCH_KEY` is required for
+release packaging. The workflow passes it to both Chrome and Firefox builds
+so dapp directory search is configured consistently with local store builds,
+and fails before Chrome packaging if it is missing. The search key is embedded
+in the distributed extension; keep its literal value out of source control.
+
 The [release workflow](/.github/workflows/release.yml) triggers on `v*` tags and:
 
 1. Builds the Chrome and Firefox ZIPs with `pnpm zip` and `pnpm zip:firefox`.

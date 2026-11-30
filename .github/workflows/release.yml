@@ -90,9 +90,18 @@ jobs:
         run: test -z "$(git status --porcelain)"
 
       - name: Create Chrome zip
-        run: pnpm zip
+        env:
+          VITE_DEFILLAMA_SEARCH_KEY: ${{ secrets.VITE_DEFILLAMA_SEARCH_KEY }}
+        run: |
+          if [ -z "$VITE_DEFILLAMA_SEARCH_KEY" ]; then
+            echo "Missing required VITE_DEFILLAMA_SEARCH_KEY repository secret" >&2
+            exit 1
+          fi
+          pnpm zip
 
       - name: Create Firefox zip
+        env:
+          VITE_DEFILLAMA_SEARCH_KEY: ${{ secrets.VITE_DEFILLAMA_SEARCH_KEY }}
         run: pnpm zip:firefox
 
       - name: Publish and verify immutable release
