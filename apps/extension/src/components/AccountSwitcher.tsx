@@ -57,7 +57,10 @@ function AccountSwitcher({
   const isPickerOpen = controlledPickerOpen ?? uncontrolledPickerOpen;
   const triggerRef = useRef<HTMLButtonElement>(null);
   const restoreFocusRef = useRef(false);
-  const { getDisplayName, getEnsAvatar } = useAccountIdentityLabels(accounts);
+  const { getDisplayName, getEnsAvatar } = useAccountIdentityLabels(accounts, 1, {
+    resolveAddresses: activeAccount ? [activeAccount.address] : [],
+    priorityAddress: activeAccount?.address,
+  });
 
   const setPickerOpen = useCallback(
     (isOpen: boolean) => {

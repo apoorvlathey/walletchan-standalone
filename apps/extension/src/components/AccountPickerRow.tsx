@@ -80,6 +80,7 @@ export const AccountPickerRow = forwardRef<HTMLElement, AccountPickerRowProps>(
     return (
       <ListItem
         ref={ref}
+        data-identity-address={account.address.toLowerCase()}
         px={0}
         py={0}
         gap={0}

@@ -3,7 +3,7 @@ import test from "node:test";
 import { decodeFunctionData, encodeAbiParameters, encodeFunctionResult, parseAbi, type Hex } from "viem";
 import { ensCoinType, resolveNameToAddress, resolveAddressToName, isNameForAddress } from "../../src/lib/ensUtils";
 import { resolveEnsIdentitiesBatch } from "../../src/lib/ensBatchIdentity";
-import { ensIdentityKey, getEnsIdentityCache, isCacheValid, resolveAndCacheIdentity } from "../../src/lib/ensIdentityCache";
+import { ensIdentityKey, getEnsIdentityCache, isCacheValid, resolveIdentityLocally as resolveAndCacheIdentity } from "../../src/lib/ensIdentityCache";
 
 const ETH = "0x982bb9d000bfee18fd68c11505c11a4f900b2179";
 const BASE = "0xccc850cd55d809c1330ceeb30ea630881cb5679a";

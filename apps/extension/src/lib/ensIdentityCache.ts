@@ -1,7 +1,8 @@
 import { withStorageLock } from "@/chrome/storage/lock";
 import { getAddress, isAddress, type Address } from "viem";
-import { resolveEnsIdentitiesBatch } from "./ensBatchIdentity";
-import { resolveEnsIdentity, sanitizeResolvedName } from "./ensUtils";
+import { resolveEnsIdentityForAccount } from "./ensBatchIdentity";
+import { requestEnsIdentity, type IdentityRequestOptions } from "./ensIdentityRequest";
+import { sanitizeResolvedName } from "./ensUtils";
 
 // ============================================================================
 // Types
@@ -60,45 +61,36 @@ async function saveEnsIdentityCache(entries: EnsIdentityCache): Promise<void> {
   });
 }
 
-export async function resolveAndCacheIdentity(
-  address: string,
-  chainId = 1,
+/** Background-only resolver; UI consumers subscribe through the worker. */
+export async function resolveIdentityLocally(
+  address: Address,
+  chainId: number,
+  options: IdentityRequestOptions = {},
+  isNeeded: () => boolean = () => true,
 ): Promise<{ name: string | null; avatar: string | null }> {
-  const lowerAddress = ensIdentityKey(address, chainId);
+  const key = ensIdentityKey(address, chainId);
+  const cached = (await getEnsIdentityCache())[key];
+  if (!options.force && cached && isCacheValid(cached)) return { name: cached.name, avatar: cached.avatar };
+  if (!isNeeded()) throw new Error("Identity lookup cancelled");
+  const hints = new Map<string, string>();
+  if (cached?.needsAvatar && cached.name) hints.set(address.toLowerCase(), cached.name);
+  const identity = await resolveEnsIdentityForAccount(address, hints, chainId, options.onName, isNeeded);
+  if (isNeeded()) await saveEnsIdentityCache({ [key]: { ...identity, reverseVersion: 2, resolvedAt: Date.now() } });
+  return identity;
+}
 
-  const { name, avatar } = await resolveEnsIdentity(address, chainId);
-
-  await saveEnsIdentityCache({ [lowerAddress]: { name, avatar, reverseVersion: 2, resolvedAt: Date.now() } });
-
-  return { name, avatar };
+export async function resolveAndCacheIdentity(address: string, chainId = 1, options: IdentityRequestOptions = {}) {
+  if (!isAddress(address, { strict: false })) throw new Error("Invalid identity address");
+  return requestEnsIdentity(getAddress(address), chainId, { ...options, force: options.force ?? true });
 }
 
 export async function resolveAndCacheIdentities(
-  addresses: string[],
-  chainId = 1,
+  addresses: string[], chainId = 1, options: IdentityRequestOptions = {},
 ): Promise<Map<string, { name: string | null; avatar: string | null }>> {
-  const validAddresses = addresses
-    .filter((address) => isAddress(address, { strict: false }))
-    .map((address) => getAddress(address) as Address);
-  if (validAddresses.length === 0) return new Map();
-
-  const cache = await getEnsIdentityCache();
-  const knownNames = new Map<string, string>();
-  for (const address of validAddresses) {
-    const entry = cache[ensIdentityKey(address, chainId)];
-    if (!entry?.needsAvatar) continue;
-    const name = sanitizeResolvedName(entry.name);
-    if (name) knownNames.set(address.toLowerCase(), name);
-  }
-
-  const resolved = await resolveEnsIdentitiesBatch(validAddresses, knownNames, chainId);
-  const resolvedAt = Date.now();
-  const entries: EnsIdentityCache = {};
-  for (const [address, identity] of resolved) {
-    entries[ensIdentityKey(address, chainId)] = { ...identity, reverseVersion: 2, resolvedAt };
-  }
-  await saveEnsIdentityCache(entries);
-  return resolved;
+  const unique = [...new Set(addresses.filter((address) => isAddress(address, { strict: false })).map((address) => address.toLowerCase()))];
+  return new Map(await Promise.all(unique.map(async (address) => [
+    address, await requestEnsIdentity(getAddress(address), chainId, options),
+  ] as const)));
 }
 
 export async function cacheIdentityNameHint(address: string, name: string, chainId = 1): Promise<void> {

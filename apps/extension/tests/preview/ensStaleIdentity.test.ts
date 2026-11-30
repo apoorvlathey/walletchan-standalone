@@ -53,7 +53,8 @@ test("reopened identities retain expired names and avatars during refresh", asyn
           export const getEnsIdentityCache = async () => window.cache;
           export const isCacheValid = e => !e.needsAvatar && Date.now()-e.resolvedAt < 6*3600000;
           export const resolveAndCacheIdentity = async () => ({name:null,avatar:null});
-          export const resolveAndCacheIdentities = () => new Promise((resolve,reject) => {
+          export const resolveAndCacheIdentities = (_addresses,_chain,options) => new Promise((resolve,reject) => {
+            window.progress = identity => options.onName?.(identity);
             window.finish = identity => resolve(new Map([['${ADDRESS}',identity]]));
             window.fail = () => reject(new Error('offline'));
           });
@@ -86,6 +87,11 @@ test("reopened identities retain expired names and avatars during refresh", asyn
     await open('expired');
     await page.waitForFunction(() => (window as any).result.loading && (window as any).finish);
     assert.deepEqual(await page.evaluate(() => (window as any).result.identity), cached);
+    await page.evaluate(() => (window as any).progress({name:'cached.eth',avatar:null}));
+    assert.deepEqual(await page.evaluate(() => (window as any).result.identity), cached);
+    await page.evaluate(() => (window as any).progress({name:'verified-before-avatar.eth',avatar:null}));
+    await page.waitForFunction(() => (window as any).result.identity?.name === 'verified-before-avatar.eth');
+    assert.equal(await page.evaluate(() => (window as any).result.identity.avatar), null);
     const updated = {name:'updated.eth',avatar:'https://example.com/updated.png'};
     await page.evaluate(value => (window as any).finish(value), updated);
     await page.waitForFunction(() => !(window as any).result.loading);

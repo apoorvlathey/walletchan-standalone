@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import type { AddressContact } from "@/chrome/contactBook/repository";
-import { useEnsIdentities } from "@/hooks/useEnsIdentities";
+import { useEnsIdentities, type EnsIdentityDemand } from "@/hooks/useEnsIdentities";
 import { truncateAddress } from "@/lib/addressUtils";
 
 export interface AddressContactIdentity {
@@ -11,12 +11,12 @@ export interface AddressContactIdentity {
   secondaryIsAddress: boolean;
 }
 
-export function useAddressContactIdentities(contacts: AddressContact[], _chainId = 1) {
+export function useAddressContactIdentities(contacts: AddressContact[], _chainId = 1, demand: EnsIdentityDemand = {}) {
   const addresses = useMemo(
     () => contacts.map((contact) => contact.address),
     [contacts],
   );
-  const { identities, isLoading } = useEnsIdentities(addresses);
+  const { identities, isLoading } = useEnsIdentities(addresses, 1, demand);
 
   const contactIdentities = useMemo(
     () => contacts.map((contact): AddressContactIdentity => {

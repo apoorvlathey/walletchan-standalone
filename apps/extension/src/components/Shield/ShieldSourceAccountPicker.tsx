@@ -45,7 +45,7 @@ export default function ShieldSourceAccountPicker({
   account,
   onChange,
 }: ShieldSourceAccountPickerProps) {
-  const { getDisplayName, getEnsAvatar } = useAccountIdentityLabels(accounts, SHIELDED_ETH_CHAIN_ID);
+  const { getDisplayName, getEnsAvatar } = useAccountIdentityLabels(accounts, SHIELDED_ETH_CHAIN_ID, { resolveAddresses: account ? [account.address] : [] });
   const selected = account
     ? accounts.find((candidate) => candidate.id === account.id) ?? null
     : null;

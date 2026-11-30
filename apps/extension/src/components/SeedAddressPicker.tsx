@@ -19,7 +19,8 @@ import { blo } from "blo";
 import { useEnsIdentities } from "@/hooks/useEnsIdentities";
 import { useCachedAvatarSrc } from "@/hooks/useCachedAvatarSrc";
 import { useAddressContactLabelMap } from "@/hooks/useAddressContacts";
-import { fetchPortfolioSummary } from "@/chrome/portfolio/api";
+import { useSeedAddressPortfolio } from "@/hooks/useSeedAddressPortfolio";
+import { useVisibleIdentityAddresses } from "@/hooks/useVisibleIdentityAddresses";
 import { formatUsd } from "@/lib/currencyFormatUtils";
 import { truncateAddress } from "@/lib/addressUtils";
 import { CopyButton } from "./CopyButton";
@@ -54,8 +55,6 @@ interface SeedAddressPickerProps {
   submitLabel?: (count: number) => string;
   /** True while the parent is processing onSubmit (so the button shows a spinner). */
   isSubmitting: boolean;
-  /** Optional render slot above the address list (e.g. a help blurb). */
-  intro?: React.ReactNode;
   /** Layout: onboarding (no scroll wrapper, fixed width) vs settings (full-height, scrollable). */
   variant?: "onboarding" | "panel";
 }
@@ -121,6 +120,7 @@ function AddressRow({
 
   return (
     <HStack
+      data-identity-address={item.address.toLowerCase()}
       minH="68px"
       bg={checked && !locked ? "surface.raisedHover" : "transparent"}
       borderBottom="1px solid"
@@ -209,11 +209,7 @@ function AddressRow({
         <Box minH="18px">
           {portfolioState.loading ? (
             <Spinner size="xs" color="text.tertiary" />
-          ) : portfolioState.error ? (
-            <Text fontSize="xs" color="text.tertiary" fontWeight="600">
-              —
-            </Text>
-          ) : (
+          ) : !portfolioState.error && portfolioState.value !== null ? (
             <Text
               fontSize="sm"
               color={
@@ -223,9 +219,9 @@ function AddressRow({
               }
               fontWeight="800"
             >
-              {formatUsd(portfolioState.value ?? 0)}
+              {formatUsd(portfolioState.value)}
             </Text>
-          )}
+          ) : null}
         </Box>
         <HStack
           spacing={0}
@@ -260,7 +256,6 @@ function SeedAddressPicker({
   onBack,
   submitLabel,
   isSubmitting,
-  intro,
   variant = "panel",
 }: SeedAddressPickerProps) {
   const existingIndicesSet = useMemo(() => {
@@ -380,61 +375,14 @@ function SeedAddressPicker({
 
   const addresses = useMemo(() => items.map((it) => it.address), [items]);
 
-  // ENS resolution for everything currently visible.
-  const { identities } = useEnsIdentities(addresses);
+  const identityRootRef = useRef<HTMLDivElement>(null);
+  const visibleAddresses = useVisibleIdentityAddresses(identityRootRef);
+  const selectedAddresses = items.filter((item) => selected.has(item.index) && !item.exists).map((item) => item.address);
+  const { identities } = useEnsIdentities(addresses, 1, { resolveAddresses: visibleAddresses });
   const contactLabels = useAddressContactLabelMap();
-
-  // Portfolio fetch per address — keyed by lowercase address; cancellable
-  // on unmount so background fetches don't leak.
-  const [portfolio, setPortfolio] = useState<
-    Map<string, { loading: boolean; value: number | null; error: boolean }>
-  >(new Map());
-  const inflightRef = useRef<Set<string>>(new Set());
-
-  useEffect(() => {
-    const controller = new AbortController();
-    addresses.forEach((addr) => {
-      const key = addr.toLowerCase();
-      if (inflightRef.current.has(key)) return;
-      if (portfolio.get(key) && portfolio.get(key)!.value !== null) return;
-      inflightRef.current.add(key);
-      setPortfolio((prev) => {
-        const next = new Map(prev);
-        next.set(key, { loading: true, value: null, error: false });
-        return next;
-      });
-      fetchPortfolioSummary(addr, controller.signal)
-        .then((res) => {
-          setPortfolio((prev) => {
-            const next = new Map(prev);
-            next.set(key, {
-              loading: false,
-              value: res.totalValueUsd ?? 0,
-              error: false,
-            });
-            return next;
-          });
-        })
-        .catch((err) => {
-          if (controller.signal.aborted) return;
-          setPortfolio((prev) => {
-            const next = new Map(prev);
-            next.set(key, { loading: false, value: null, error: true });
-            return next;
-          });
-          // Don't log AbortError noise
-          if (!(err instanceof DOMException && err.name === "AbortError")) {
-            console.warn("[seedPicker] portfolio fetch failed", addr, err);
-          }
-        })
-        .finally(() => {
-          inflightRef.current.delete(key);
-        });
-    });
-    return () => {
-      controller.abort();
-    };
-  }, [addresses]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [checkBalances, setCheckBalances] = useState(0);
+  const portfolio = useSeedAddressPortfolio(checkBalances ? addresses : selectedAddresses, checkBalances);
+  const balancesLoading = [...portfolio.values()].some((entry) => entry.loading);
 
   // The submit-eligible set: selected indices MINUS any that are existing/locked.
   const newSelectedIndices = useMemo(
@@ -465,8 +413,14 @@ function SeedAddressPicker({
     : `Import ${newSelectedIndices.length} account${newSelectedIndices.length === 1 ? "" : "s"}`;
 
   const pickerBody = (
-    <VStack spacing={4} align="stretch">
-      {intro}
+    <VStack ref={identityRootRef} spacing={4} align="stretch">
+      {!isInitialLoading && (
+        <HStack justify="flex-end">
+          <Button size="xs" variant="ghost" onClick={() => setCheckBalances((attempt) => attempt + 1)} isLoading={checkBalances > 0 && balancesLoading} loadingText="Checking…">
+            Check all balances
+          </Button>
+        </HStack>
+      )}
 
       {isInitialLoading ? (
         <HStack justify="center" py={8}>
@@ -481,7 +435,7 @@ function SeedAddressPicker({
             const checked = selected.has(item.index) || locked;
             const port =
               portfolio.get(lower) ?? {
-                loading: true,
+                loading: false,
                 value: null,
                 error: false,
               };

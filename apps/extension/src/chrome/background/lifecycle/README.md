@@ -22,9 +22,11 @@ Review in service-worker execution order:
 5. `startupRecovery.ts` — sidepanel initialization, transaction/bridge/force
    recovery, ENS/WalletConnect startup, and browser-startup WalletConnect init.
 6. `actionFallback.ts` — action-click sidepanel verification and popup fallback.
-7. `trustedUiPorts.ts` — exact-sender wake/keepalive ports.
-8. `../composition/lifecycle.ts` registers the ordered `../messagePipeline.ts` listener.
-9. `notificationClicks.ts` — explorer navigation, transaction-error popup, and
+7. `identityPorts.ts` — one-account trusted-UI identity subscriptions; shared
+   scheduling policy lives in `../../identity/resolutionQueue.ts`.
+8. `trustedUiPorts.ts` — exact-sender wake/keepalive ports.
+9. `../composition/lifecycle.ts` registers the ordered `../messagePipeline.ts` listener.
+10. `notificationClicks.ts` — explorer navigation, transaction-error popup, and
    notification cleanup.
 
 Lifecycle composition calls these registration/start functions in that exact

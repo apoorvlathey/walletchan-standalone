@@ -3500,3 +3500,21 @@ completeness additionally requires the source group/mnemonic and matching V2
 binding/journal; unmarked incomplete Bunker records trigger recovery instead of
 being treated as an empty wallet. Final selection must match the imported source
 and chain. Existing wallet types retain their existing onboarding handlers.
+
+### Account identity request privacy
+
+The background `account-identity` runtime port accepts only the exact trusted
+wallet UI/onboarding documents (`isTrustedWalletUiSender`), one validated address
+and bounded ENSIP-11 chain ID per subscription. It is not a provider message and
+must never be exposed through content-script forwarding. No signing authority or
+secret material is involved. Cross-surface jobs share cache/in-flight work by
+chain and address; disconnected UI subscriptions cannot start queued requests.
+Reverse candidates and cached contact-name hints still require matching forward
+records. Verified-name progress is transient; only complete results use the
+existing six-hour `ensIdentityCache` shape. Identity RPC clients disable both
+Multicall auto-aggregation and HTTP JSON-RPC batching. Explicit Multicalls contain
+one account only, including namehash and NFT avatar follow-ups. Seed discovery
+uses per-address sequential portfolio requests and explicit all-address demand.
+This prevents request-level identity bundling, not provider correlation through
+IP addresses or timing. `scripts/identity-runtime-qa.ts` captures synthetic RPC
+traffic from a built extension in a disposable Chromium profile.

@@ -506,19 +506,6 @@ function SeedPhraseSetup({
           setPickerMnemonic(null);
         }}
         onSubmit={handlePickerSubmit}
-        intro={
-          <Box
-            bg="surface.raised"
-            border="1px solid"
-            borderColor="border.subtle"
-            borderRadius="md"
-            p={3}
-          >
-            <Text fontSize="xs" color="text.secondary" fontWeight="500">
-              Pick which addresses from this seed phrase to add.
-            </Text>
-          </Box>
-        }
       />
     );
   }

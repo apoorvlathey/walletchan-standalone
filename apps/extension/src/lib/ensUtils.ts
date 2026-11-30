@@ -65,29 +65,32 @@ async function getUserRpcUrl(chainId: number): Promise<string> {
 export async function getMainnetNameServiceClient() {
   const rpcUrl = await getUserRpcUrl(mainnet.id);
   return createPublicClient({
+    batch: { multicall: false },
     chain: mainnet,
-    transport: secureHttpTransport(rpcUrl, { timeout: 8_000, retryCount: 0 }),
+    transport: secureHttpTransport(rpcUrl, { batch: false, timeout: 8_000, retryCount: 0 }),
   });
 }
 
 export async function getBaseNameServiceClient() {
   const rpcUrl = await getUserRpcUrl(base.id);
   return createPublicClient({
+    batch: { multicall: false },
     chain: base,
-    transport: secureHttpTransport(rpcUrl, { timeout: 8_000, retryCount: 0 }),
+    transport: secureHttpTransport(rpcUrl, { batch: false, timeout: 8_000, retryCount: 0 }),
   });
 }
 
 export async function getMegaNameServiceClient() {
   const rpcUrl = await getUserRpcUrl(MEGAETH_CHAIN_ID);
   return createPublicClient({
+    batch: { multicall: false },
     chain: {
       id: MEGAETH_CHAIN_ID,
       name: "MegaETH",
       nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
       rpcUrls: { default: { http: [rpcUrl] } },
     },
-    transport: secureHttpTransport(rpcUrl, { timeout: 8_000, retryCount: 0 }),
+    transport: secureHttpTransport(rpcUrl, { batch: false, timeout: 8_000, retryCount: 0 }),
   });
 }
 
@@ -325,7 +328,8 @@ export async function getL2EnsName(address: Address, chainId: number): Promise<s
   try {
     const rpcUrl = await getUserRpcUrl(chainId);
     const client = createPublicClient({
-      transport: secureHttpTransport(rpcUrl, { timeout: 8_000, retryCount: 0 }),
+      batch: { multicall: false },
+      transport: secureHttpTransport(rpcUrl, { batch: false, timeout: 8_000, retryCount: 0 }),
     });
     const coinType = await client.readContract({
       address: ENS_L2_REVERSE_REGISTRAR, abi: ENS_L2_REVERSE_ABI, functionName: "coinType",
