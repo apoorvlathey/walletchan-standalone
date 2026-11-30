@@ -5,7 +5,7 @@ import { UNLOCK_SUCCESS_HOLD_MS, UNLOCK_SUCCESS_REDUCED_MOTION_HOLD_MS } from "@
 import { playInteractionSound } from "@/sounds/soundManager";
 import { OnboardingCanvas, OnboardingHeader } from "./OnboardingShell";
 
-export function WelcomeStep({ onCreate, onImport }: { onCreate: () => void; onImport: () => void }) {
+export function WelcomeStep({ onCreate, onImport, onConfigureRpc }: { onCreate: () => void; onImport: () => void; onConfigureRpc: () => void }) {
   const [isCelebrating, setIsCelebrating] = useState(false);
   const navigationTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -25,8 +25,14 @@ export function WelcomeStep({ onCreate, onImport }: { onCreate: () => void; onIm
   };
 
   return (
-    <OnboardingCanvas morph header={<OnboardingHeader />}>
-      <VStack align="center" justify="center" minH="calc(100dvh - 180px)" spacing={8}>
+    <OnboardingCanvas morph header={<OnboardingHeader />} footer={
+      <Box display="flex" justifyContent="flex-end" flexShrink={0} px={3} pb="calc(8px + env(safe-area-inset-bottom, 0px))">
+        <Button variant="ghost" size="sm" minH="44px" color="text.secondary" isDisabled={isCelebrating} onClick={onConfigureRpc}>
+          Configure Ethereum RPC
+        </Button>
+      </Box>
+    }>
+      <VStack align="center" justify="center" minH="calc(100dvh - 240px)" spacing={8}>
         <Box boxSize={{ base: "144px", sm: "180px" }} aria-hidden="true">
           <UnlockMascot state={isCelebrating ? "success" : "attentive"} />
         </Box>

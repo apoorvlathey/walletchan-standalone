@@ -3518,3 +3518,17 @@ uses per-address sequential portfolio requests and explicit all-address demand.
 This prevents request-level identity bundling, not provider correlation through
 IP addresses or timing. `scripts/identity-runtime-qa.ts` captures synthetic RPC
 traffic from a built extension in a disposable Chromium profile.
+
+### Pre-account Ethereum RPC selection
+
+The onboarding welcome screen reuses the existing `wallet-ui`-only network
+read/mutation routes; no provider/content-script message or secret capability
+is added. URL checks use the shared configured-RPC policy: public endpoints
+require HTTPS, explicit local/private nodes may use HTTP, and embedded HTTP
+credentials are rejected. The bounded validation probe sends only `eth_chainId`
+to the entered endpoint after Save is pressed, before any account lookup.
+Unavailable or wrong-chain endpoints are not saved and do not trigger provider
+fallback. The existing `networksInfo` shape and initialization cleanup policy
+preserve the chosen endpoint across setup and upgrades. ENS history reads the
+same configured URL. Safe receipt recovery does not escape a custom Ethereum
+endpoint when it fails; results remain retryable until that endpoint returns.

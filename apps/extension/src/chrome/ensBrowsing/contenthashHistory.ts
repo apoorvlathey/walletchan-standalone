@@ -1,5 +1,5 @@
 import { ensSubgraphUrl } from "@/constants/externalUrls";
-import { RPC_URLS } from "@/constants/chainRegistry";
+import { getStoredRpcUrl } from "@/lib/chains";
 import { fetchTextBounded, parseJsonObjectBounded } from "../network/boundedHttp";
 import { fetchRpcResult } from "../network/rpcClient";
 
@@ -155,8 +155,10 @@ async function fetchLatestContenthashUpdate(name: string): Promise<number | null
 }
 
 export async function getEnsHistoryBlockTimestamp(blockNumber: string): Promise<number> {
+  const rpcUrl = await getStoredRpcUrl(1);
+  if (!rpcUrl) throw new EnsContenthashHistoryError("block-query", "Ethereum RPC is not configured");
   const block = await fetchRpcResult(
-    RPC_URLS[1],
+    rpcUrl,
     "eth_getBlockByNumber",
     [`0x${BigInt(blockNumber).toString(16)}`, false],
     {
