@@ -5165,6 +5165,55 @@ Transaction history snapshots add `counterpartyEnsChainId`; old unqualified ENS
 labels are not used as verified history labels. User-authored contact/account
 labels remain fixed labels for their stored addresses, not payment resolution.
 
+### ERC-7828 on Send
+
+The Send page opts into ERC-7828 with `allowInteroperableNames`; shared recipient
+hooks used by Unshield and other flows retain their existing plain-address/name
+behavior. Accepted EVM forms include `name.eth@ethereum`, `name.eth@base`,
+`name.eth@eip155:8453`, and raw `0x…@chain` addresses with optional uppercase
+8-character `#checksum`. This does not add ERC-7831 colon syntax.
+
+`lib/interoperableNames.ts` owns bounded parsing, normalization and canonical
+ERC-7930 version-1 EVM serialization. A supplied checksum must match the first
+four bytes of Keccak-256 over the binary payload excluding its version field.
+Explicit `eip155:<chainId>` references parse locally. Readable labels resolve
+through the configured mainnet client's authoritative `on.eth` resolver, using
+ENSIP-10 wildcard `resolve` and ENSIP-24 `data(node, "interoperable-address")`.
+Registry records must be exact, canonical EVM chain identifiers with no account
+address. No local alias table or external name API replaces registry resolution.
+Successful chain metadata is cached in memory for one hour, bounded to 128
+entries and keyed by configured Ethereum RPC plus normalized label; failed
+lookups are not cached. Account ENS names resolve on mainnet using the target
+chain's ENSIP-11 coin type, without falling through to independent WNS/GNS/Mega
+services based on their suffix. Unsupported namespaces, invalid checksums,
+malformed data and missing target-chain addresses fail closed.
+
+`useInteroperableRecipient` publishes the expected chain while resolving its
+address, rejects delayed responses after input changes with a per-input epoch,
+and masks provider error text. `useTransferRecipient` withholds a usable
+address until the selected chain matches. A mismatch shows `RecipientChainNotice`
+with an explicit Switch action. The action reuses the normal network change,
+resetting amount, token and calldata. Known chain visibility, Bankr's registry
+support flags, imported-Safe chains and bound-account restrictions use the same
+`getVisibleChains`/eligible-chain set for the notice, pickers and Send gate.
+No RPC URL from name metadata is installed or queried for an unknown network.
+
+Before normal, sponsored or fallback Send, `useTransferSubmission` checks the
+expected recipient chain against the selected token's chain. Existing background
+transfer intake then pins that chain and destination/calldata in the normal
+review request; signer authorization and execution are unchanged. Qualified ENS
+names also supply their underlying name to the existing recipient-history notice.
+
+`tests/network/erc7828Resolution.test.ts` checks configured-RPC routing, namespace
+records, provider-scoped caching and coin types. Codec, all-account submission
+and stale-response tests cover malformed inputs and wrong-network rejection.
+`scripts/erc7828-runtime-qa.ts` exercises the built Send UI against disposable
+Ethereum/Base Anvil nodes and a recording ENS fixture: mismatch/explicit switch,
+amount reset, checksum and unsupported-network errors, out-of-order registry
+responses, and correct Base address/chain in the pending review. It rejects the
+review and verifies no transaction was broadcast. Screenshots and captures are
+written to `/tmp/walletchan-erc7828-qa`.
+
 ### Resolution Priority
 
 ENS (for the requested network, resolved through Ethereum mainnet) takes precedence over Basename (Base L2), which takes precedence over WNS (Wei Name Service), then GNS (Gwei Name Service), then MegaNames (MegaETH):

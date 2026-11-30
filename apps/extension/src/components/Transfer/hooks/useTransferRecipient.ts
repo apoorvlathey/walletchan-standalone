@@ -1,3 +1,4 @@
+import { useInteroperableRecipient } from "@/hooks/useInteroperableRecipient";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Account } from "@/chrome/types";
 import { useAddressResolver } from "@/hooks/useAddressResolver";
@@ -14,6 +15,7 @@ interface UseTransferRecipientOptions {
   fromAddress: string;
   chainId: number;
   initialRecipient?: string;
+  allowInteroperableNames?: boolean;
 }
 
 export function useTransferRecipient({
@@ -21,6 +23,7 @@ export function useTransferRecipient({
   fromAddress,
   chainId,
   initialRecipient = "",
+  allowInteroperableNames = false,
 }: UseTransferRecipientOptions) {
   const [recipient, setRecipient] = useState(initialRecipient);
   const [isRecipientPickerOpen, setIsRecipientPickerOpen] = useState(false);
@@ -98,8 +101,19 @@ export function useTransferRecipient({
       avatar: identities.get(key)?.avatar ?? null,
     };
   }, [accountsByAddress, contactIdentitiesByAddress, getAccountDisplayName, identities, recipient]);
-  const remoteResolver = useAddressResolver(localRecipientIdentity ? "" : recipient, 500, chainId);
-  const resolver = localRecipientIdentity
+  const interoperable = useInteroperableRecipient(recipient, allowInteroperableNames);
+  const networkMismatch = interoperable.active && interoperable.chainId !== null && interoperable.chainId !== chainId && !interoperable.error;
+  const matchesNetwork = !interoperable.active || (interoperable.chainId === chainId && !!interoperable.address && !interoperable.error && !interoperable.isResolving);
+  const remoteResolver = useAddressResolver(localRecipientIdentity || interoperable.active ? "" : recipient, 500, chainId);
+  const resolver = interoperable.active ? {
+    resolvedAddress: matchesNetwork ? interoperable.address : null,
+    resolvedName: interoperable.parsed?.isEnsName ? interoperable.parsed.addressOrName : null,
+    avatar: null,
+    isResolving: interoperable.isResolving,
+    isLoadingExtras: false,
+    isValid: matchesNetwork,
+    error: interoperable.error,
+  } : localRecipientIdentity
     ? {
         resolvedAddress: localRecipientIdentity.address,
         resolvedName: localRecipientIdentity.name,
@@ -151,7 +165,7 @@ export function useTransferRecipient({
   );
 
   const suggestions = useMemo(() => {
-    if (localRecipientIdentity) return [];
+    if (localRecipientIdentity || interoperable.active) return [];
     const ranked = buildRecipientSuggestions(
       recipient,
       otherAccounts,
@@ -179,7 +193,7 @@ export function useTransferRecipient({
           ?? (!publicName || publicName.toLowerCase() === suggestion.label.toLowerCase()),
       };
     });
-  }, [accountsByAddress, contactIdentitiesByAddress, getAccountDisplayName, identities, localRecipientIdentity, otherAccounts, recipient, recipientContacts]);
+  }, [accountsByAddress, contactIdentitiesByAddress, getAccountDisplayName, identities, interoperable.active, localRecipientIdentity, otherAccounts, recipient, recipientContacts]);
 
   const selectRecipientAccount = (account: Account) => {
     setRecipient(account.address);
@@ -200,6 +214,10 @@ export function useTransferRecipient({
 
   return {
     chainId,
+    networkMismatch,
+    matchesNetwork,
+    expectedChainId: interoperable.chainId,
+    interoperableName: interoperable.parsed,
     recipient,
     setRecipient: (value: string) => setRecipient(value.trim()),
     ...resolver,

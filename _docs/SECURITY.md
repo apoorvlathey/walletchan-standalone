@@ -3532,3 +3532,23 @@ fallback. The existing `networksInfo` shape and initialization cleanup policy
 preserve the chosen endpoint across setup and upgrades. ENS history reads the
 same configured URL. Safe receipt recovery does not escape a custom Ethereum
 endpoint when it fails; results remain retryable until that endpoint returns.
+
+### ERC-7828 Send recipient binding
+
+Chain-qualified Send inputs are bounded and normalized before any RPC request.
+Chain labels resolve only under authoritative `on.eth` through the configured
+Ethereum client; registry-supplied network URLs are never used. Explicit chain
+IDs require the EVM namespace. ERC-7930 records require version 1, EVM type,
+a minimally encoded positive safe chain ID, exact byte lengths and no embedded
+account address. Optional ERC-7828 checksums are verified against the resolved
+address and destination chain. Qualified names use ENS records for the target
+coin type, without independent suffix-based name-service fallbacks.
+
+Input epochs discard stale chain/address results, including A → B → A edits.
+Send withholds the recipient address and blocks Review during mismatch or
+resolution. Switching is explicit and clears prior amount/token/calldata state;
+unknown, hidden and account-ineligible targets cannot bypass network policy.
+The shared submission owner rechecks expected-chain/token-chain equality for
+normal, sponsored and fallback sends. Existing pinned review and signer policy
+remain authoritative; no signing capability, provider route or storage shape
+is added. Tests cover every account type at the shared submission boundary.

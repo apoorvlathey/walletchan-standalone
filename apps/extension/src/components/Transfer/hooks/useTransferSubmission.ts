@@ -18,6 +18,7 @@ interface UseTransferSubmissionOptions {
   isContractDeployment: boolean;
   sponsored: SponsoredTransferState;
   recipientSafetyPasses: boolean;
+  expectedRecipientChainId?: number | null;
   onTransferInitiated: (sponsored?: boolean) => void;
 }
 
@@ -34,13 +35,14 @@ export function useTransferSubmission({
   isContractDeployment,
   sponsored,
   recipientSafetyPasses,
+  expectedRecipientChainId,
   onTransferInitiated,
 }: UseTransferSubmissionOptions) {
   const toast = useThemedToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const initiateNormalTransfer = async (deployment: boolean) => {
-    if (!token || (!resolvedAddress && !deployment)) return;
+    if (!token || (!resolvedAddress && !deployment) || (expectedRecipientChainId != null && expectedRecipientChainId !== token.chainId)) return;
     const txParts = buildTransferTx({
       to: deployment ? "0x" : resolvedAddress!,
       amount: tokenAmount,
@@ -87,7 +89,7 @@ export function useTransferSubmission({
   };
 
   const submit = async (canSubmit: boolean) => {
-    if (!canSubmit || !token || !recipientSafetyPasses) return;
+    if (!canSubmit || !token || !recipientSafetyPasses || (expectedRecipientChainId != null && expectedRecipientChainId !== token.chainId)) return;
     setIsSubmitting(true);
     try {
       if (sponsored.isSponsoredFlow) {
@@ -123,7 +125,7 @@ export function useTransferSubmission({
   };
 
   const sendFallback = async () => {
-    if (!token || !resolvedAddress || !tokenAmount || !recipientSafetyPasses) return;
+    if (!token || !resolvedAddress || !tokenAmount || !recipientSafetyPasses || (expectedRecipientChainId != null && expectedRecipientChainId !== token.chainId)) return;
     setIsSubmitting(true);
     sponsored.clearFailure();
     try {

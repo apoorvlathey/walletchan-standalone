@@ -2260,3 +2260,18 @@ state reuse existing typography, intent colors, spacing and focus treatment.
 No new tokens, illustrations, cards, motion or step-progress rail are added.
 The form fits the 360px viewport without horizontal overflow; keyboard labels,
 disabled/loading states and desktop/narrow layouts are checked in Chromium.
+
+## Send: chain-qualified recipients
+
+Send keeps the existing Warm Midnight asset, recipient and amount layout.
+An ERC-7828 network mismatch adds one compact raised box directly below the
+recipient input, titled “Recipient chain mismatch”, with a muted explanation,
+warning border and secondary “Switch to <network>” action. The switch action
+places a known chain logo immediately before the network name; unknown logos
+add no placeholder. The qualified input stays visible. Review remains
+disabled until the resolved destination and selected network match. The action
+uses the existing network-selection reset, clearing amount, token selection
+and calldata while retaining the recipient. Hidden, unknown and account-ineligible
+networks show a short explanation without an actionable switch. Matching
+recipients use the ordinary resolved-address pill and review action. No new
+tokens, illustrations, motion or layout system are introduced.

@@ -15,7 +15,7 @@ test("Address Book and Send share contact identity enrichment and contact-list c
   assert.match(addressBook, /useAddressContactIdentities/u);
   assert.match(addressBook, /AddressContactList/u);
   assert.match(recipientHook, /useAddressContactIdentities/u);
-  assert.match(recipientHook, /useAddressResolver\(localRecipientIdentity \? "" : recipient, 500, chainId\)/u);
+  assert.match(recipientHook, /useAddressResolver\(localRecipientIdentity \|\| interoperable\.active \? "" : recipient, 500, chainId\)/u);
   assert.match(recipientHook, /isResolving: false/u);
   assert.match(recipientPicker, /AddressContactList/u);
   assert.match(recipientPicker, /import \{ AccountAvatar \} from "@\/components\/AccountIdentity"/u);
