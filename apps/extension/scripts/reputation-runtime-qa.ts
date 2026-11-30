@@ -180,6 +180,9 @@ try {
     .getByRole("heading", { name: "Connect site", exact: true })
     .waitFor();
   await page.getByText("Site not listed", { exact: true }).waitFor();
+  const siteIdentity = page.locator('section[aria-labelledby="dapp-connection-site"]');
+  assert.equal(await siteIdentity.locator("img").count(), 0);
+  assert.equal(await siteIdentity.getByText("P", { exact: true }).count(), 0);
   assert.ok(
     await page
       .getByRole("button", { name: "Connect", exact: true })
@@ -188,6 +191,12 @@ try {
   await page.screenshot({
     path: "/tmp/walletchan-local-reputation-connection.png",
   });
+  await page.evaluate(async (value) => chrome.storage.local.set({ pendingDappConnectionRequests: [{ ...value, id: "qa-failed-icon", favicon: "data:image/png;base64,aW52YWxpZA==" }] }), pending[2]);
+  await page.reload();
+  await page.getByText("Site not listed", { exact: true }).waitFor();
+  await page.waitForFunction(() => !document.querySelector('section[aria-labelledby="dapp-connection-site"] img'));
+  assert.equal(await siteIdentity.getByText("P", { exact: true }).count(), 0);
+  console.log("Missing and failed icons leave no placeholder in connection review.");
   await page.evaluate(
     async (value) =>
       chrome.storage.local.set({ pendingDappConnectionRequests: [value] }),

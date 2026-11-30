@@ -12,6 +12,7 @@ interface DappSiteIconProps {
   label: string;
   size?: string;
   imageSize?: string;
+  hideWhenMissing?: boolean;
 }
 
 /**
@@ -24,6 +25,7 @@ export default function DappSiteIcon({
   label,
   size = "38px",
   imageSize = "24px",
+  hideWhenMissing = false,
 }: DappSiteIconProps) {
   const [failed, setFailed] = useState(false);
   const safeSrc = useCachedAvatarSrc(src);
@@ -39,6 +41,8 @@ export default function DappSiteIcon({
   const showImage = !!resolvedSrc && !failed;
 
   useEffect(() => setFailed(false), [resolvedSrc]);
+
+  if (hideWhenMissing && !showImage) return null;
 
   return (
     <Box

@@ -410,7 +410,7 @@ The trusted connection screen sends only an opaque pending request ID to
 hostname and checks local datasets; renderer-supplied hostnames are ignored.
 This path never initiates a remote request. Custom allowlist subdomains remain
 explicit and dot-boundary checked; threat/fuzzy matches win over recognition.
-Connection icons use packaged/browser-cache/raster-data sources or a monogram,
+Connection icons use packaged/browser-cache/raster-data sources or no icon,
 never automatic remote favicon fetches. `getDappConnectionFavicon` is wallet-UI-only
 and accepts only a pending request ID. The background verifies that request’s
 live tab still has its exact origin, builds the same-extension Chrome favicon

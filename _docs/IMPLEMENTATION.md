@@ -1459,9 +1459,9 @@ The extension maintains address consistency between storage and the active accou
   for that exact page. Only a bounded PNG data URL reaches the renderer; no
   remote favicon URL is fetched. This lookup is independent of reputation and
   never delays Connect. Unsupported browsers and missing/closed tabs keep the
-  existing fallback. A
-  missing remote icon uses the existing monogram rather than contacting a favicon
-  service. Explicit browser directory search and ENS contenthash provenance remain
+  icon hidden. Missing or failed icons leave no placeholder frame,
+  and never trigger a remote favicon lookup. Explicit browser directory search
+  and ENS contenthash provenance remain
   separate features with their existing network behavior. Legacy backend routes
   remain available for older extension releases.
 - Request surfaces share the same origin presentation formatter. When

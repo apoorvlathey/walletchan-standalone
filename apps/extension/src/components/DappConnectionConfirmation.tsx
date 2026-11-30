@@ -175,6 +175,7 @@ export default function DappConnectionConfirmation({
           textAlign="center"
         >
           <DappSiteIcon
+            hideWhenMissing
             src={favicon}
             label={displayOrigin.label}
             size="64px"
