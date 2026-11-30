@@ -75,7 +75,7 @@ function harness(type = "safe", capability = "observe") {
 }
 
 test("all account types can connect and expose only the selected address after approval", async (t) => {
-  for (const type of ["privateKey", "seedPhrase", "ledger", "bankr", "impersonator", "safe"]) {
+  for (const type of ["privateKey", "seedPhrase", "ledger", "trezor", "bankr", "impersonator", "safe"]) {
     await t.test(type, async () => {
       const { state, handlers } = harness(type);
       assert.deepEqual(await handlers.handleGetDappAccounts({ chainId: 1 }, sender), {
@@ -156,7 +156,7 @@ test("the open connection picker offers every account without a Safe capability 
     },
     fileName: "DappConnectionAccountSelector.tsx",
   }).outputText;
-  const accounts = ["privateKey", "seedPhrase", "ledger", "bankr", "impersonator", "safe"]
+  const accounts = ["privateKey", "seedPhrase", "ledger", "trezor", "bankr", "impersonator", "safe"]
     .map((type) => ({ id: type, type, address }));
   const rows: any[] = [];
   const selected: string[] = [];

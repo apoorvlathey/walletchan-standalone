@@ -4,6 +4,10 @@ These modules register Chrome/service-worker lifecycle callbacks or run the
 released immediate startup sequence. They receive domain effects explicitly;
 none owns wallet business policy.
 
+`reputationRefresh.ts` additionally registers an independent public-list alarm
+and non-blocking cache initialization before wallet recovery. It never awaits
+network work or changes install/update wallet migrations.
+
 Review in service-worker execution order:
 
 1. `storageAuthLock.ts` — permission-lock and auto-lock cache refresh.

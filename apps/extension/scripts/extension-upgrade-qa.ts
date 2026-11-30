@@ -21,7 +21,7 @@ const MESSAGE = "WalletChan isolated upgrade compatibility check";
 const bankr = privateKeyToAccount(`0x${"22".repeat(32)}`);
 const localKeys = ["accounts", "seedGroups", "pkVault", "mnemonicVault", "privacyVault",
   "encryptedVaultKeyMaster", "encryptedVaultKeyAgent", "encryptedApiKeyVault", "agentPasswordEnabled",
-  "ledgerDevices", "selectedThemeId", "addressContacts", "hiddenPortfolioTokens", "chatHistory",
+  "ledgerDevices", "trezorDevices", "selectedThemeId", "addressContacts", "hiddenPortfolioTokens", "chatHistory",
   "dappPermissions", "walletConnectStorageNamespace", "privacyRecoveryBackup"];
 const syncKeys = ["activeAccountId", "address", "displayAddress", "chainName", "networksInfo",
   "autoLockTimeout", "hidePortfolioValue", "swapSlippageBps", "defaultGasTier", "sidePanelMode",
@@ -111,8 +111,12 @@ async function seedReleasedProfile(page: Page, timeout: number) {
     // Public metadata only; device signing and Safe authority are separate tests.
     accounts.push({ id: "upgrade-ledger", type: "ledger", address: device, deviceId: device,
       hdPath: "m/44'/60'/0'/0/0", hdIndex: 0, displayName: "Existing Ledger", createdAt: Date.now() });
+    const trezorDevice = `0x${"99".repeat(20)}`;
+    accounts.push({ id: "upgrade-trezor", type: "trezor", address: trezorDevice, deviceId: trezorDevice,
+      hdPath: "m/44'/60'/0'/0/0", hdIndex: 0, displayName: "Existing Trezor", createdAt: Date.now() });
     accounts.push({ id: "upgrade-safe", type: "safe", address: `0x${"55".repeat(20)}`, displayName: "Existing Safe", createdAt: Date.now() });
     await chrome.storage.local.set({ accounts, ledgerDevices: { [device]: { label: "Existing device", model: "nanoX", addedAt: Date.now() } },
+      trezorDevices: { [trezorDevice]: { label: "Existing Trezor", model: "T3T1", addedAt: Date.now() } },
       selectedThemeId: "bauhaus", addressContacts: [{ address: `0x${"66".repeat(20)}`, label: "Existing contact", createdAt: Date.now() }],
       hiddenPortfolioTokens: [{ chainId: 1, contractAddress: `0x${"77".repeat(20)}`, hiddenAt: Date.now() }],
       chatHistory: [{ id: "upgrade-chat", title: "Existing conversation", messages: [], createdAt: Date.now(), updatedAt: Date.now() }],
@@ -154,9 +158,22 @@ function expectedUpdatedNetworks(networks: Record<string, any>) {
   }
   return result;
 }
-async function verifyUpgrade(page: Page, id: string, before: Awaited<ReturnType<typeof seedReleasedProfile>> & { history: unknown; pending: unknown[] }, cycle: number) {
+async function verifyUpgrade(page: Page, id: string, before: Awaited<ReturnType<typeof seedReleasedProfile>> & { history: unknown; pending: unknown[]; pendingConnections: unknown[] }, cycle: number) {
   assert.equal((await send(page, { type: "getOnboardingInitializationStatus" })).configured, true);
   same(await send(page, { type: "getPendingSignatureRequests" }), cycle === 1 ? before.pending : [], "pending signature queue");
+  const connections = cycle === 1 ? before.pendingConnections : [];
+  same(await send(page, { type: "getPendingDappConnectionRequests" }), connections, "pending connection queue");
+  if (cycle === 1) {
+    const reputation = await ok(page, {
+      type: "getDappConnectionReputation", requestId: "upgrade-existing-connection",
+      hostname: "renderer-forged.invalid",
+    });
+    assert.equal(reputation.reputation.status, "recognized", "offline upgrade lost bundled recognition");
+    assert.equal(reputation.reputation.source, "walletchan");
+    same(await send(page, { type: "getPendingDappConnectionRequests" }), connections, "reputation must not rewrite a pending connection");
+    // Remove only this synthetic pending prompt before the signature/UI checks.
+    await page.evaluate(async () => chrome.storage.local.set({ pendingDappConnectionRequests: [] }));
+  }
   await ok(page, { type: "ensureNetworksInfo" });
   const stored = await snapshot(page);
   const expectedSync: Record<string, unknown> = { ...before.stored.sync, networksInfo: expectedUpdatedNetworks(before.stored.sync.networksInfo) };
@@ -220,7 +237,10 @@ async function run(timeout: number) {
       accountId: seeded.local.id, accountType: "privateKey", accountAddress: seeded.local.address.toLowerCase(),
       signature: { method: "personal_sign", params: [stringToHex(MESSAGE), seeded.local.address], chainId: 1 } }];
     await opened.page.evaluate((records) => chrome.storage.local.set({ pendingSignatureRequests: records }), pending);
-    const before = { ...seeded, history, pending, stored: await snapshot(opened.page) };
+    const pendingConnections = [{ id: "upgrade-existing-connection", origin: "https://walletchan.com",
+      hostname: "walletchan.com", favicon: null, timestamp: Date.now() }];
+    await opened.page.evaluate((records) => chrome.storage.local.set({ pendingDappConnectionRequests: records }), pendingConnections);
+    const before = { ...seeded, history, pending, pendingConnections, stored: await snapshot(opened.page) };
     await rm(extension, { recursive: true, force: true });
     await cp(path.join(app, "build"), extension, { recursive: true });
     const manifestPath = path.join(extension, "manifest.json");

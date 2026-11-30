@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Box, Button, Flex, Heading, HStack, Icon, Text, VStack } from "@chakra-ui/react";
 import type { Account } from "@/chrome/types";
 import type { PendingDappConnectionRequest } from "@/chrome/requests/dappPermissionStorage";
 import DappConnectionAccountSelector from "@/components/DappConnectionAccountSelector";
 import { ConfirmationScreen } from "@/components/ui";
-import { googleFaviconUrl } from "@/constants/externalUrls";
+import { localConnectionIcon } from "@/components/DappConnection/connectionIcon";
 import { useDappOriginFormatter } from "@/hooks/useDappOriginDisplay";
 import DappSiteIcon from "@/components/DappSiteIcon";
 import DisplayModeMenu from "@/components/DisplayModeMenu";
@@ -130,10 +130,7 @@ export default function DappConnectionConfirmation({
   useEffect(() => {
     setRiskAcknowledged(false);
   }, [request.id, reputationStatus]);
-  const favicon = useMemo(
-    () => request.favicon || googleFaviconUrl(request.hostname, 64),
-    [request.favicon, request.hostname],
-  );
+  const favicon = localConnectionIcon(displayOrigin.faviconSrc, request.favicon, displayOrigin.faviconFallbackSrc);
 
   const finish = async (type: "confirmDappConnection" | "rejectDappConnection") => {
     if (type === "confirmDappConnection") {
@@ -176,8 +173,7 @@ export default function DappConnectionConfirmation({
           textAlign="center"
         >
           <DappSiteIcon
-            src={displayOrigin.faviconSrc || favicon}
-            fallbackSrc={displayOrigin.faviconFallbackSrc}
+            src={favicon}
             label={displayOrigin.label}
             size="64px"
             imageSize="44px"

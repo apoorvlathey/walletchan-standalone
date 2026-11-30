@@ -3,7 +3,7 @@ import type { BrowserDappDirectoryResult } from "../ensBrowsing/dappDirectorySea
 export type DappConnectionReputation =
   | {
       status: "danger";
-      source: "metamask";
+      source: "metamask" | "defillama";
       matchedHostname?: string;
     }
   | {

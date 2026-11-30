@@ -405,18 +405,14 @@ DefiLlama key is an intentionally public client key shared with the website OS
 build, is confined to the background bundle at runtime, and grants no wallet
 authority. Direct launcher navigation likewise accepts only credential-free
 HTTPS URLs up to 2,048 characters; ordinary HTTP input fails closed.
-The trusted wallet connection screen reuses the same bounded directory client
-through `getDappConnectionReputation`, but it cannot choose the queried
-hostname. The wallet-UI message carries only a bounded pending request ID; the
-service worker resolves that ID from `pendingDappConnectionRequests` and sends
-its Chrome-attested hostname to the fixed first-party reputation endpoint and
-DefiLlama. A renderer-supplied hostname is ignored. The first-party service may
-return a custom trusted-domain match from its validated, checked-in allowlist;
-subdomain inheritance requires an explicit `allowAllSubdomains` flag and uses a
-dot-boundary suffix match. An exact DefiLlama route-hostname comparison is a
-second independent positive display signal, including when the negative-list
-request is unavailable. Neither positive signal overrides a MetaMask
-block/fuzzy result.
+The trusted connection screen sends only an opaque pending request ID to
+`getDappConnectionReputation`. The service worker re-resolves the Chrome-attested
+hostname and checks local datasets; renderer-supplied hostnames are ignored.
+This path never initiates a remote request. Custom allowlist subdomains remain
+explicit and dot-boundary checked; threat/fuzzy matches win over recognition.
+Connection icons use packaged/browser-cache/raster-data sources or a monogram,
+never automatic remote favicon fetches. The explicit launcher directory search
+and optional ENS contenthash provenance retain their separate network behavior.
 The exact launcher may also call `ens-cache-browser-image` with a public image
 URL returned by the directory or connected-dapp projection. This is a distinct
 message from trusted wallet UI image requests and exposes only the existing
@@ -965,15 +961,17 @@ submission, signing, debug/admin, or stateful filter methods through the proxy.
 The extension has broad HTTP(S) host access, so background fetches must not
 turn that privilege into a private-network proxy or an unbounded memory sink.
 
-`dapp/reputationClient.ts` posts one hostname derived from durable
-Chrome-attested pending state to the fixed WalletChan API URL. The shared
-bounded reader rejects redirects and ambient credentials/referrers and applies
-a 4-second deadline and 16 KiB response ceiling. The response is schema checked
-before combination, including exact outcome/match-type pairing for custom
-trusted results. MetaMask blocklist and fuzzy outcomes take priority over the
-custom allowlist and DefiLlama recognition. Reputation failure is display-only
-and fail-open with an explicit unavailable warning; a positive result likewise
-grants no permission and cannot reach signing or submission.
+`dapp/reputation/` separates local checks from scheduled snapshot downloads.
+Only fixed public dataset URLs are fetched, without hostname queries, credentials,
+referrers, or redirects. Downloads have 15-second and 8/4 MiB decompressed bounds.
+Schema/count/string checks and content-revision validation precede activation;
+SHA-256 checks integrity but is not a publisher signature. Upstream freshness
+is preserved across revalidation and failures, and older snapshots cannot replace
+newer data. The cache is isolated from wallet data in a separate IndexedDB database.
+Missing/corrupt cache data falls back to validated packaged lists; missing all
+coverage yields the existing non-blocking unavailable warning. Known stale threats
+retain acknowledgement requirements. Recognition never grants permission or
+signing authority. Updates need no secret access or wallet-data migration.
 
 `network/safeRpcForwarding.ts` applies the following boundary to injected-provider and
 WalletConnect RPC forwarding:
@@ -1121,9 +1119,10 @@ public list data and source freshness are exposed; service credentials remain
 exclusive to the unchanged legacy hostname-check route. Snapshot requests do
 not initiate upstream requests. Directory ingestion uses fixed HTTPS sources,
 byte/deadline bounds, no credentials/referrers/redirects, validation before
-publication, and independent last-known-good persistence. The extension has
-not yet migrated to local checks; backend deployment alone does not remove
-existing connection-domain disclosure. See `apps/domain-reputation/README.md`.
+publication, and independent last-known-good persistence. Current extension
+checks use the local snapshots described above; older released clients retain
+their unchanged hostname API until updated. See
+`apps/domain-reputation/README.md`.
 
 Portfolio egress has a 4 MiB byte ceiling plus a runtime codec that bounds raw
 candidate counts, accepted tokens/positions/assets, string and URL lengths,
@@ -1726,7 +1725,7 @@ secrets cannot survive wallet replacement.
 | Setting                    | Value                                                        | Security Note                                                                  |
 | -------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------ |
 | `manifest_version`         | 3                                                            | MV3 enforces CSP, no `eval()`, no remote code                                  |
-| `permissions`              | `activeTab`, `alarms`, `favicon`, `storage`, `sidePanel`, `notifications`, `offscreen`, `tabs`, `declarativeNetRequestWithHostAccess`, `unlimitedStorage` | No `webRequest`, no `debugger`, and no `scripting`; `alarms` wakes pending Shield compliance refreshes and Safe synchronization only for bounded lifecycle work. Chromium offscreen documents isolate Ledger WebHID and the bounded packaged privacy proof worker; Firefox omits unsupported offscreen use. `favicon` reads Chrome's processed icon for exact local IPFS/IPNS and approved ENS/GNS/onchain gateway pages; `unlimitedStorage` protects wallet-critical writes from optional cache growth. |
+| `permissions`              | `activeTab`, `alarms`, `favicon`, `storage`, `sidePanel`, `notifications`, `offscreen`, `tabs`, `declarativeNetRequestWithHostAccess`, `unlimitedStorage` | No `webRequest`, no `debugger`, and no `scripting`; `alarms` wakes scheduled public reputation refreshes, pending Shield compliance refreshes and Safe synchronization only for bounded lifecycle work. Chromium offscreen documents isolate Ledger WebHID and the bounded packaged privacy proof worker; Firefox omits unsupported offscreen use. `favicon` reads Chrome's processed icon for exact local IPFS/IPNS and approved ENS/GNS/onchain gateway pages; `unlimitedStorage` protects wallet-critical writes from optional cache growth. |
 | `host_permissions`         | `https://*/*`, `http://*/*`                                  | Broad, needed for content-script coverage and configured RPCs; egress is method/URL/origin/redirect/timeout/size/concurrency bounded |
 | `content_scripts.matches`  | Wallet provider on all URLs | Wallet must inject on all pages for dapp detection. Trezor Connect 10 has no WalletChan content-script relay. |
 | `externally_connectable`   | `https://suite.trezor.io/*` | Only the patched Connect 10 reply channel accepts external messages; it requires the active top-level Suite approval tab and grants no WalletChan UI/provider authority                           |

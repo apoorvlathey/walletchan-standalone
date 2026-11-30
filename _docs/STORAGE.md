@@ -207,6 +207,17 @@ read-time 24-hour TTLs and are overwritten on the next successful fetch.
 
 ## IndexedDB
 
+Database `walletchan-reputation-v1` version 1 is a disposable public dataset cache
+(introduced next). Its `snapshots` store holds only `phishing` and `directory`
+records: `{ snapshot, etag, checkedAt, attemptedAt }`. Snapshot schema 1 contains
+source `fetchedAt`, a content revision and public lists. It never stores checked
+hostnames, wallet identifiers, verdict histories, or credentials. All reads are
+validated. Missing/corrupt/blocked/quota-failed storage falls back to packaged
+snapshots; no old database/key is rewritten and no migration is required.
+Successful checks occur every 5 minutes / 12 hours; failures retry after 5 minutes.
+This public non-wallet cache survives wallet reset and can be safely rebuilt.
+
+
 Database `walletchan-history` version 4 is the authoritative transaction-history store.
 
 | Store | Shape | Retention |

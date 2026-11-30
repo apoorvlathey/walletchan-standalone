@@ -7,6 +7,7 @@
   stable loading, found, and unavailable presentation states.
 - `useDappConnectionReputation.ts` asks the background for the request-ID-bound
   reputation result; it never accepts a renderer-supplied hostname.
+- `connectionIcon.ts` allows local-only image sources and otherwise uses the existing monogram.
 - `reputationPresentation.ts` owns the pure source-to-copy/tone projection.
 - `DappConnectionReputationNotice.tsx` renders loading, custom-domain
   verification, directory recognition, unverified, outage, blocklist, and
