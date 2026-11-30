@@ -2248,3 +2248,15 @@ swap overview/call disclosures and shared Bunker confirmation footer. Retain
 Warm Midnight/Bauhaus tokens, compact amount/fiat rows, gas payer and fee-token
 selectors, and one Cancel/Confirm Swap action pair. Multisig Safe proposals stay
 separate. No new visual system or motion is introduced.
+
+## Onboarding Ethereum RPC
+
+The existing Warm Midnight onboarding remains compact, calm, and direct.
+“Configure Ethereum RPC” is a quiet, 44px-target action in the bottom-right
+corner of the welcome screen’s outer frame. It opens a dedicated one-field screen with the existing
+back header and sticky amber Save action, before any account setup begins.
+The labeled URL input, muted supporting copy, inline validation and pending
+state reuse existing typography, intent colors, spacing and focus treatment.
+No new tokens, illustrations, cards, motion or step-progress rail are added.
+The form fits the 360px viewport without horizontal overflow; keyboard labels,
+disabled/loading states and desktop/narrow layouts are checked in Chromium.

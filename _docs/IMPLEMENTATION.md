@@ -2560,6 +2560,44 @@ wrapper shape, and every private/seed account backed by the required encrypted
 key/group records. It does not infer completion from one ciphertext key. A
 complete wallet goes directly to success without exposing account secrets.
 
+### Ethereum RPC before account setup
+
+The first welcome screen exposes **Configure Ethereum RPC**, before Create or
+Import can trigger account lookups. `EthereumRpcSetupStep` and
+`useOnboardingEthereumRpc` load the canonical Ethereum entry through the existing
+trusted-UI `ensureNetworksInfo` route. Opening either screen makes no Ethereum
+RPC request. Save normalizes and validates the URL, permits HTTP only for
+local/private nodes, and probes only the entered endpoint with bounded
+`eth_chainId`. A mismatch or unavailable endpoint stays on the form without
+saving or trying a default provider. Successful chain ID 1 validation saves
+through `updateNetwork`, preserving the built-in chain metadata, explorer,
+visibility and other network preferences.
+
+The selection uses the released `networksInfo` / saved-RPC repository rather
+than an onboarding-only copy. It survives page reload, fresh initialization,
+completion and ordinary wallet startup. Existing users retain their current
+RPCs; there is no new storage key, schema or migration. The initial active
+network selection retains the existing account-flow policy; choosing an
+Ethereum RPC changes Ethereum requests, not the defaults of other chains.
+
+ENS identity, browsing and history timestamps, portfolio balance reads,
+simulation, configured transaction clients, injected-provider and WalletConnect
+RPC reads use the configured endpoint. `getEnsHistoryBlockTimestamp` now resolves
+the saved Ethereum URL instead of a built-in constant. Safe receipt recovery
+keeps a custom Ethereum endpoint exclusive, including during outages; it never
+falls back to a built-in/canonical Ethereum provider when a custom URL is set.
+Default Ethereum and other-chain receipt recovery retain their existing retry
+behavior. Portfolio APIs, pricing, name-service gateways and other non-RPC
+services remain separate and are not redirected to the Ethereum node.
+
+`scripts/onboarding-rpc-runtime-qa.ts` runs a local chain-ID-1 Anvil node through
+a recording proxy and disposable Chromium profiles, with external connections
+blocked. It checks invalid/offline/wrong-chain URLs, first-screen request
+silence, reload persistence, seed-preview resolution, private-key and seed
+imports, new seed creation, ordinary native/ERC-20 balance reads, and zero
+built-in Ethereum RPC attempts. Captures and screenshots default to
+`/tmp/walletchan-onboarding-rpc-qa`.
+
 ### Transactional Fresh-Wallet Initialization
 
 The policy-free `onboardingInitialization.ts` facade exposes the focused
@@ -7313,7 +7351,7 @@ overwriting approvals received during its network request. An opportunistic
 in-memory receipt poller starts immediately after outer execution, while a dedicated
 30-second Chrome alarm and every service-worker startup reconcile unresolved
 executions independently of the slower Transaction Service sync. Receipt reads
-try the selected RPC first and then WalletChan's pinned built-in/canonical
+keep a custom Ethereum RPC exclusive; other configurations try the selected RPC first and then WalletChan's pinned built-in/canonical
 endpoints. A provider exception is never collapsed into “receipt not found”:
 if every trusted endpoint fails, the durable request carries an explicit
 retrying RPC warning until any endpoint responds. Safe sync also recovers stale

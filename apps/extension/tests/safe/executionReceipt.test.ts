@@ -52,3 +52,22 @@ test("all failed Safe receipt RPCs produce the explicit retryable error", async 
       error.message === "RPC unavailable. WalletChan will keep checking automatically.",
   );
 });
+
+test("custom Ethereum receipt RPC remains exclusive even when it is unavailable", async () => {
+  const { lookupSafeExecutionReceipt } = await import("../../src/chrome/safe/executionReceipt");
+  const previousChrome = globalThis.chrome;
+  const previousFetch = globalThis.fetch;
+  const requests: string[] = [];
+  globalThis.chrome = { storage: { sync: { get: async () => ({ networksInfo: {
+    Ethereum: { chainId: 1, rpcUrl: "https://custom-ethereum.example/rpc" },
+  } }) } } } as unknown as typeof chrome;
+  globalThis.fetch = async (input) => {
+    requests.push(String(input));
+    throw new Error("offline");
+  };
+  try {
+    await assert.rejects(lookupSafeExecutionReceipt(1, `0x${"11".repeat(32)}`), SafeExecutionReceiptRpcError);
+    assert.ok(requests.length > 0);
+    assert.ok(requests.every((url) => url === "https://custom-ethereum.example/rpc"));
+  } finally { globalThis.chrome = previousChrome; globalThis.fetch = previousFetch; }
+});

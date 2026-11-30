@@ -1,5 +1,6 @@
 export type OnboardingStep =
   | "welcome"
+  | "ethereumRpc"
   | "accountType"
   | "bankrSetup"
   | "privateKey"

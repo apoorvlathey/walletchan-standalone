@@ -1,3 +1,4 @@
+import { EthereumRpcSetupStep } from "./onboarding/EthereumRpcSetupStep";
 import { BUNKER_ONBOARDING_STEPS } from "./onboarding/onboardingTypes";
 import { BunkerOnboardingDiscoveryStep } from "./onboarding/BunkerOnboardingDiscoveryStep";
 import { SafeOnboardingStep } from "./onboarding/SafeOnboardingStep";
@@ -75,7 +76,8 @@ function Onboarding() {
   }
   if (step === "success") return <SuccessStep />;
 
-  if (step === "welcome") return <WelcomeStep onCreate={handleCreateNew} onImport={() => setStep("accountType")} />;
+  if (step === "ethereumRpc") return <EthereumRpcSetupStep onBack={() => setStep("welcome")} />;
+  if (step === "welcome") return <WelcomeStep onCreate={handleCreateNew} onImport={() => setStep("accountType")} onConfigureRpc={() => setStep("ethereumRpc")} />;
   if (step === "accountType") return <AccountTypeStep onChoose={handleChooseExisting} onBack={handleBack} />;
 
   if (step === "bankrSetup") {

@@ -54,6 +54,8 @@ export async function lookupReceiptAcrossRpcUrls<TClient, TReceipt>(input: {
 async function reconciliationRpcUrls(chainId: number): Promise<string[]> {
   const configured = await getStoredRpcUrl(chainId);
   const builtIn = RPC_URLS[chainId];
+  // A custom Ethereum endpoint is an explicit provider choice, including during outages.
+  if (chainId === 1 && configured && configured !== builtIn) return [configured];
   const canonical = VIEM_CHAINS[chainId]?.rpcUrls.default.http ?? [];
   return [...new Set(
     [configured, builtIn, ...canonical]
@@ -65,6 +67,7 @@ async function reconciliationRpcUrls(chainId: number): Promise<string[]> {
  * Receipt reconciliation is a read-only recovery path. It tries the selected
  * network RPC first, then WalletChan's pinned built-in/canonical endpoints so
  * one provider outage cannot strand a transaction in a pending display state.
+ * Custom Ethereum endpoints stay exclusive; unavailable results remain retryable.
  */
 export async function lookupSafeExecutionReceipt(
   chainId: number,

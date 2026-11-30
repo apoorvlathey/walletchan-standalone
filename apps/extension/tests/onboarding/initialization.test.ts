@@ -195,6 +195,7 @@ test("onboarding initialization preserves existing wallet data and recovers only
             sync.activeAccountId = "stale-account";
             sync.tabAccounts = { 7: "stale-account" };
             sync.unrelatedPreference = "preserve-me";
+            sync.networksInfo = { Ethereum: { chainId: 1, rpcUrl: "https://custom-ethereum.example/rpc" } };
             session.sessionId = "stale-session";
             session.encryptedSessionPassword = { data: "old", iv: "old" };
 
@@ -218,6 +219,7 @@ test("onboarding initialization preserves existing wallet data and recovers only
             assert.equal(sync.activeAccountId, undefined);
             assert.equal(sync.tabAccounts, undefined);
             assert.equal(sync.unrelatedPreference, "preserve-me");
+            assert.equal(sync.networksInfo.Ethereum.rpcUrl, "https://custom-ethereum.example/rpc");
             assert.deepEqual(session, {});
             assert.equal(
               local.onboardingInitialization.id,

@@ -1,7 +1,15 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import test, { beforeEach, afterEach } from "node:test";
 
 import { getEnsContenthashLastUpdated } from "../../src/chrome/ensBrowsing/contenthashHistory";
+
+const originalChrome = globalThis.chrome;
+beforeEach(() => {
+  globalThis.chrome = { storage: { sync: { get: async () => ({ networksInfo: {
+    Ethereum: { chainId: 1, rpcUrl: "https://custom-ethereum.example/rpc" },
+  } }) } } } as unknown as typeof chrome;
+});
+afterEach(() => { globalThis.chrome = originalChrome; });
 
 test("contenthash history rejects non-ENS names before network access", async () => {
   const originalFetch = globalThis.fetch;
@@ -52,6 +60,7 @@ test("contenthash history resolves the latest subgraph block timestamp", async (
   try {
     assert.equal(await getEnsContenthashLastUpdated("history-test.eth"), 100_000);
     assert.equal(requests.length, 3);
+    assert.equal(requests[2].url, "https://custom-ethereum.example/rpc");
     for (const request of requests.slice(0, 2)) {
       assert.equal(request.init?.credentials, "omit");
       assert.equal(request.init?.redirect, "error");

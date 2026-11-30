@@ -1,7 +1,15 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import test, { beforeEach, afterEach } from "node:test";
 import { namehash } from "viem";
 import { getEnsRecipientHistory } from "../../src/chrome/ensBrowsing/recipientHistory";
+
+const originalChrome = globalThis.chrome;
+beforeEach(() => {
+  globalThis.chrome = { storage: { sync: { get: async () => ({ networksInfo: {
+    Ethereum: { chainId: 1, rpcUrl: "https://custom-ethereum.example/rpc" },
+  } }) } } } as unknown as typeof chrome;
+});
+afterEach(() => { globalThis.chrome = originalChrome; });
 
 const emptyEvents = { addrChangeds: [], multicoinAddrChangeds: [] };
 
