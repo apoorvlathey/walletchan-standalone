@@ -6,7 +6,6 @@ import {
   type Address,
   type PublicClient,
 } from "viem";
-
 import { extractCalldataAddressCandidates } from "../calldataAddressCandidates";
 import { preflightAssetCandidates } from "../erc20CandidatePreflight";
 import { normalizeRawNftsReceived } from "./assetChangeNormalization";
@@ -26,9 +25,7 @@ import {
 } from "./approvalAttachment";
 import { buildSimulationResult } from "./resultBuilder";
 import { buildRetryOverrides } from "./stateOverrides";
-import {
-  SIMULATOR_ABI,
-} from "./simulatorContract";
+import { SIMULATOR_ABI } from "./simulatorContract";
 import { buildIsolatedSimulatorOverride } from "./simulatorOverride";
 import { callSimulatorWithLogs } from "./simulatorCall";
 import type {

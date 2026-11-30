@@ -23,6 +23,13 @@ Simulation can show:
 Simulation is an estimate against current chain state. State can change before
 inclusion, and some contracts deliberately make simulation difficult.
 
+ERC-1155 previews can show outgoing quantities and net changes for each token ID
+in supported single, batch, and Safe reviews. Equal quantities sent out and back
+of the same ID cancel each other in the estimate. This extra coverage depends on the selected
+RPC's simulation or tracing support; an absent row does not prove that an NFT
+will stay in your account. Missing NFT metadata does not remove an otherwise
+available quantity change.
+
 ## Clear signing
 
 When a trusted ERC-7730 descriptor or WalletChan built-in pattern matches the

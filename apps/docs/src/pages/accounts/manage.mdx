@@ -32,6 +32,11 @@ high-value action. Cached names and avatars stay visible while WalletChan
 refreshes them in the background. Use **Refresh ENS Data** in account settings
 to request a fresh lookup.
 
+Public identity lookups resolve each address separately. Account pickers
+request fresh names and avatars for visible rows, so scrolling can reveal
+labels gradually. RPC providers and image hosts can still observe individual
+requests. See [public identity privacy](/security/overview#public-identity-and-site-checks).
+
 ## Add or derive
 
 Choose **Add account** to import a private key or seed phrase, derive another

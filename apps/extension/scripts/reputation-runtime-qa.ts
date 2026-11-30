@@ -181,7 +181,22 @@ try {
     .waitFor();
   await page.getByText("Site not listed", { exact: true }).waitFor();
   const siteIdentity = page.locator('section[aria-labelledby="dapp-connection-site"]');
-  assert.equal(await siteIdentity.locator("img").count(), 0);
+  const assertLocalSiteIcon = async () => {
+    const sources = await siteIdentity.locator("img").evaluateAll((images) =>
+      images.map((image) => (image as HTMLImageElement).src),
+    );
+    assert.ok(sources.length <= 1);
+    for (const source of sources) {
+      const icon = new URL(source);
+      assert.equal(icon.protocol, "chrome-extension:");
+      assert.equal(icon.hostname, id);
+      assert.equal(icon.pathname, "/_favicon/");
+      assert.equal(icon.searchParams.get("pageUrl"), pending[2].origin + "/");
+    }
+  };
+  // Chromium can return its own default PNG for an uncached origin. That is
+  // still local; the supplied third-party icon must never reach the image.
+  await assertLocalSiteIcon();
   assert.equal(await siteIdentity.getByText("P", { exact: true }).count(), 0);
   assert.ok(
     await page
@@ -194,9 +209,9 @@ try {
   await page.evaluate(async (value) => chrome.storage.local.set({ pendingDappConnectionRequests: [{ ...value, id: "qa-failed-icon", favicon: "data:image/png;base64,aW52YWxpZA==" }] }), pending[2]);
   await page.reload();
   await page.getByText("Site not listed", { exact: true }).waitFor();
-  await page.waitForFunction(() => !document.querySelector('section[aria-labelledby="dapp-connection-site"] img'));
+  await assertLocalSiteIcon();
   assert.equal(await siteIdentity.getByText("P", { exact: true }).count(), 0);
-  console.log("Missing and failed icons leave no placeholder in connection review.");
+  console.log("Missing and failed remote icons use only the local cache, with no letter placeholder.");
   await page.evaluate(
     async (value) =>
       chrome.storage.local.set({ pendingDappConnectionRequests: [value] }),
