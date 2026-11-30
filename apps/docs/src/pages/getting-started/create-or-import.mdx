@@ -12,6 +12,19 @@ Choose **Create new wallet** to generate a new seed-phrase account, or
 Your account type determines where signing happens and which recovery material
 you must protect.
 
+## Choose your Ethereum RPC before setup
+
+On the welcome screen, **Configure Ethereum RPC** lets you choose a provider
+before creating, importing, or connecting an account. Enter the endpoint and
+select **Save RPC**. Use HTTPS for a public provider; HTTP is allowed for a local
+or private node.
+
+WalletChan checks only the entered endpoint and requires Ethereum mainnet
+(chain ID 1). An unreachable or wrong-chain endpoint shows an error without
+saving it; correct the URL and retry. Saving returns you to the welcome screen.
+The selected RPC remains in use during setup and afterward. You can manage it
+later in [Networks and RPCs](/settings/networks-and-rpcs).
+
 ## Import or connect an account
 
 - **Private key**: import one EVM private key. WalletChan encrypts it locally.

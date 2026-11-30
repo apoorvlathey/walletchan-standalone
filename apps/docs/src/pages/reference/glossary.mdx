@@ -36,6 +36,12 @@ destination settlement are separate stages.
 
 The encoded function and arguments sent to a smart contract.
 
+## Chain-specific recipient
+
+A name or address with an intended network, such as `name.eth@base` or
+`0x…@eip155:8453`. WalletChan checks that the selected Send network matches;
+this does not bridge funds. See [chain-specific recipients](/wallet/send#chain-specific-recipients).
+
 ## Clear signing
 
 A human-readable description of a contract action, using ERC-7730 or a trusted

@@ -41,6 +41,10 @@ nonces before execution. Submitted transactions move to Activity, where
 completed entries show read-only transaction details. Refresh to reconcile
 onchain and service state when another owner acts outside WalletChan.
 
+If you use a custom Ethereum RPC, receipt checks stay on that endpoint even if
+it is unavailable. Restore it or choose another trusted endpoint, then refresh;
+see [custom Ethereum RPC behavior](/settings/networks-and-rpcs#custom-ethereum-rpc-during-outages).
+
 ## Transaction warnings
 
 External owner signatures and imported proposals can authorize more than the

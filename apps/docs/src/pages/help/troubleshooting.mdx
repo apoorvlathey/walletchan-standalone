@@ -196,6 +196,28 @@ Unlock and retry the history read. Password changes preserve history, but full
 reset removes it. Empty history can mean the selected account/network has no
 recorded messages, or older messages predate recording. See [Activity coverage](/wallet/activity).
 
+## Send shows Recipient chain mismatch or a checksum error
+
+The selected asset network must match the network after `@`. Use **Switch to**
+when offered; otherwise add or enable the network, or choose an account that can
+send on it. Switching networks clears the old amount. Recheck the entire
+recipient if its checksum fails. An ENS recipient needs a receiving record on
+the destination network; WalletChan does not substitute its Ethereum address.
+See [chain-specific recipient requirements](/wallet/send#chain-specific-recipients).
+
+## Ethereum RPC setup cannot save
+
+Use a reachable Ethereum mainnet endpoint with chain ID 1. Public endpoints
+require HTTPS; HTTP is allowed for a local or private node. Check the URL and
+provider credentials, then retry **Save RPC**. See
+[onboarding RPC setup](/getting-started/create-or-import#choose-your-ethereum-rpc-before-setup).
+
+## A site shows a letter instead of its icon
+
+WalletChan uses Chromium's local favicon cache instead of a third-party favicon
+lookup. A missing cache entry, failed image, or Firefox can show a letter
+fallback. Verify the site's full origin; an icon is not proof of its identity.
+
 ## Related guides
 
 - [Find answers to common WalletChan questions](/help/faq)

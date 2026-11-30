@@ -26,12 +26,22 @@ later signing request receives its own review.
 
 ## Reputation warnings
 
-WalletChan checks its blocklist/reputation service and exact DefiLlama
-directory presence. A known threat, suspicious lookalike, or high-risk result
-requires a deliberate acknowledgement before **Connect anyway**.
+WalletChan checks the site against phishing and directory lists stored on
+your device. The extension includes initial lists and refreshes the public
+datasets separately; reviewing a connection does not send the site's hostname
+to a reputation service. A known threat or suspicious lookalike requires a
+deliberate acknowledgement before **Connect anyway**.
+
+If an update fails, WalletChan keeps the last usable lists, including known
+threats. Missing or outdated data can leave a site unverified. These checks
+cannot identify every new threat.
 
 An “unverified” site is not automatically malicious, and a recognized site is
 not a guarantee. Verify the origin and the request.
+
+In Chromium, the connection icon comes from the requesting tab's browser
+favicon cache. A missing icon, changed tab, or unsupported browser uses the
+fallback icon; WalletChan does not contact an external favicon service.
 
 ## Per-tab accounts and networks
 

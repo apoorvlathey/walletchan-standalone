@@ -46,11 +46,29 @@ Origin, signer, network, plain-language action, simulation, asset changes,
 approvals, clear signing, decoded/raw calldata, fees, and warnings. Typed data
 and SIWE pass bounded validation before review.
 
+## Public identity and site checks
+
+WalletChan resolves public account names and avatars separately for each
+address rather than combining different accounts in one lookup. Account
+pickers prioritize visible rows and retain cached labels while refreshing.
+RPC providers and image hosts can still observe individual requests. See
+[account identity controls](/accounts/manage#inspect-and-copy).
+
+[Dapp reputation checks](/dapps/connect#reputation-warnings) use public lists
+stored on your device. List updates download the same public datasets without
+including the site being checked.
+
 ## Remote content
 
 Avatars, favicons, token logos, and NFT media are treated as untrusted. Remote
 raster content is byte-bounded, decoded, resized, and re-encoded; SVG/HTML
 content is rejected in privileged image paths.
+
+Site favicons use Chromium's local browser cache, with a fallback icon when
+unavailable. WalletChan does not send site domains to an external favicon
+service. Supplied remote images, including token and directory logos, can
+still contact their image hosts. A fallback image is fetched only after the
+primary image fails or is absent.
 
 ## What WalletChan cannot protect against
 

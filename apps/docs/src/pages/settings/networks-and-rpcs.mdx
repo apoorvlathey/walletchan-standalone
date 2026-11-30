@@ -9,6 +9,10 @@ outline: 3
 
 Open **Settings → Chains**.
 
+You can also choose an Ethereum RPC before adding your first account through
+**Configure Ethereum RPC** on the welcome screen. See
+[RPC configuration during setup](/getting-started/create-or-import#choose-your-ethereum-rpc-before-setup).
+
 ## Active and Hidden
 
 Search by network name, numeric/hex chain ID, or RPC host. Built-in networks can
@@ -41,6 +45,13 @@ Each network can retain multiple named endpoints. The endpoint manager lets you:
 
 Localhost shorthand is accepted where the validated policy allows it. RPC URLs
 can contain sensitive provider credentials; do not publish them.
+
+### Custom Ethereum RPC during outages
+
+When you select a custom Ethereum endpoint, WalletChan keeps Safe execution
+receipt checks on that endpoint rather than falling back to a public default.
+If it is unavailable, the result remains retryable. Restore the endpoint or
+select another trusted provider, then refresh the Safe's state.
 
 ## Block explorer URL
 

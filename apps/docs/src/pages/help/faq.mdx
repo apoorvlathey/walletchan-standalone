@@ -55,6 +55,12 @@ revealed by WalletChan.
 No. It is a separate wallet-wide Privacy Shield identity and cannot restore
 your public Ethereum accounts.
 
+### Can I choose my Ethereum RPC before creating a wallet?
+
+Yes. Select **Configure Ethereum RPC** on the welcome screen and save a reachable
+Ethereum mainnet endpoint. The selection remains in use after setup. See
+[choose your Ethereum RPC first](/getting-started/create-or-import#choose-your-ethereum-rpc-before-setup).
+
 ## Dapps, approvals, and signing
 
 ### What does connecting to a dapp allow?
@@ -62,6 +68,21 @@ your public Ethereum accounts.
 It lets the exact origin see approved addresses and request future actions.
 Connection alone does not move tokens or sign a message. Every action receives
 its own review.
+
+### Does WalletChan send a site's domain to check its reputation?
+
+Connection reputation checks run against locally stored phishing and directory
+lists. Scheduled downloads update whole datasets separately. Browser directory
+search remains a remote search, and visiting a site still contacts it. See
+[connection reputation warnings](/dapps/connect#reputation-warnings).
+
+### Can I send to name.eth@base?
+
+Yes. Send accepts EVM chain-specific names and addresses, including
+`name.eth@base` and `0x…@eip155:8453`. An ENS name must have a receiving record for
+the destination network. A network mismatch blocks Send until you explicitly
+switch to an enabled, eligible network; this does not bridge funds. See
+[chain-specific recipients](/wallet/send#chain-specific-recipients).
 
 ### Is disconnecting a dapp the same as revoking token approvals?
 

@@ -1,6 +1,6 @@
 ---
 title: Send tokens
-description: Send native currency or ERC-20 tokens with WalletChan, including contacts, names, MAX gas reserve, calldata, Safe proposals, and view-only behavior.
+description: Send native currency or ERC-20 tokens with WalletChan, including chain-specific ENS recipients, contacts, network mismatch checks, MAX gas reserve, calldata, and Safe proposals.
 searchPriority: 7
 outline: 3
 ---
@@ -34,6 +34,30 @@ public name. Always verify the address itself.
 
 Sending to a smart contract triggers an acknowledgement because contracts may
 not provide a way to return funds.
+
+### Chain-specific recipients
+
+In Send, you can include the destination network with an ENS name or EVM
+address, such as `name.eth@base` or `0x…@eip155:8453` (using the full address).
+WalletChan supports EVM networks only. Chain labels are resolved through the
+`on.eth` registry using your [Ethereum RPC](/settings/networks-and-rpcs);
+`eip155:` followed by a numeric chain ID identifies the network directly.
+ENS names must have a receiving address for that destination network.
+
+An optional `#` followed by eight uppercase hexadecimal characters checks the
+resolved address and network together. A checksum mismatch, missing ENS address,
+or failed lookup blocks review. Check the recipient with its owner and verify
+your Ethereum RPC before trying again.
+
+If the recipient specifies another network, **Recipient chain mismatch** blocks
+review until you choose the matching network. Use **Switch to** when offered;
+WalletChan keeps the recipient but resets the asset selection and clears the
+amount and calldata, so check these again. This changes the Send network; it does not
+bridge funds. If the network is missing or hidden, add or enable it in network
+settings. Your account must also support sending on that network.
+
+This syntax is available in Send; it does not change the recipient formats
+accepted by [Shield withdrawals](/privacy/unshield-and-recovery).
 
 ### Lookalike recipient warnings
 

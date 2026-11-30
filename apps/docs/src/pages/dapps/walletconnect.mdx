@@ -52,6 +52,12 @@ one session is active.
 Disconnecting stops future requests from that session. It does not revoke
 onchain allowances previously granted to a contract.
 
+## Privacy
+
+WalletChan disables WalletConnect SDK analytics, including initialization
+events. Pairing and sessions still use WalletConnect relay and verification
+services. Disconnect sessions you no longer need.
+
 ## Related guides
 
 - [Connect and manage dapp access](/dapps/connect)

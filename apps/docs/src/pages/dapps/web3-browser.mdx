@@ -20,7 +20,9 @@ The launcher accepts:
 - Paths, queries, and fragments attached to a decentralized site.
 
 Directory results open in a new tab. A separate star action saves a result
-without opening it.
+without opening it. Directory search sends your search text to the directory
+service. This is separate from the [local reputation check](/dapps/connect#reputation-warnings)
+used when a site requests a wallet connection.
 
 ## Decentralized content
 
@@ -38,6 +40,11 @@ navigation.
 
 These are different concepts. Favoriting does not connect an account, and
 disconnecting does not remove a favorite.
+
+Site favicon lookups use Chromium's local browser cache. If no cached icon is
+available, WalletChan shows a fallback instead of requesting an external
+favicon service. Other supplied images, such as directory logos, can still
+load from their image hosts.
 
 ## Local Kubo
 
