@@ -1427,37 +1427,43 @@ The extension maintains address consistency between storage and the active accou
   public `VITE_THE_GRAPH_API_KEY` / `NEXT_PUBLIC_THE_GRAPH_API_KEY` used by
   swiss-knife and compiles it only into the service-worker bundle; without a
   configured key it falls back to the legacy public ENS subgraph endpoint.
-- Every new connection prompt also performs a wallet-UI-only
+- Every connection prompt performs a wallet-UI-only
   `getDappConnectionReputation` lookup. The renderer supplies only the opaque
-  pending request ID; `dapp/reputationClient.ts` re-resolves the durable
-  Chrome-attested hostname and concurrently queries WalletChan's bounded
-  first-party `/api/domain-reputation` proxy plus the existing DefiLlama
-  directory client. MetaMask blocklist and fuzzy matches always win. Otherwise,
-  the Railway service's checked-in custom allowlist returns a trusted result;
-  entries may opt into dot-boundary subdomain matching with
-  `allowAllSubdomains`, and those results show `Verified domain`. If there is
-  no custom match, an exact DefiLlama route-hostname match (with only `www.`
-  normalization) shows `Listed on DeFiLlama` even when the negative-list
-  request is unavailable or stale. Sites missing from both trusted sources show
-  an amber warning when negative-list coverage is unavailable, or an ordinary
-  unlisted warning after a fresh negative result. Known/fuzzy threats retain
-  their red warning even from a stale last-known-good snapshot and require an
-  explicit renderer
-  acknowledgement before the trusted-UI Connect action is enabled. Network
-  failure warns but does not prevent connection. Reputation is live
-  presentation state and is never added to `dappPermissions` or
-  `pendingDappConnectionRequests`.
-- Backend preparation for local reputation checks is additive: the reputation
-  service exposes public `GET /v1/snapshots/phishing` and
-  `GET /v1/snapshots/directory` downloads with schema version, content revision,
-  source freshness, gzip, ETag revalidation, and CORS. Its existing authenticated
-  `POST /v1/domain/check` and website proxy remain unchanged; released extensions
-  still perform the lookups described above. The directory syncs the bulk
-  DeFiLlama protocol feed and curated GitHub domains every 12 hours, independently
-  of five-minute phishing sync and legacy readiness. It persists separate
-  current/previous snapshots and retains the last good data on failure. No
-  extension storage or privacy behavior changes in this backend stage. See
-  `apps/domain-reputation/README.md` for the API contract and client constraints.
+  pending request ID; `dapp/reputationClient.ts` resolves the durable
+  Chrome-attested hostname and checks local phishing/custom-domain/directory
+  snapshots. It never sends that hostname to a service or searches DeFiLlama.
+  The separate `dapp/reputation/` domain owns bounded snapshot validation,
+  SHA-256 content revisions, disposable IndexedDB persistence, bundled offline
+  fallbacks, and a local detector. Threat and lookalike warnings retain priority;
+  custom-domain inheritance remains explicit and dot-boundary checked. Directory
+  recognition matches exact hosts with only `www.` normalization; shared-platform
+  roots are excluded from positive recognition. Curated blocklist suffix matches
+  retain source attribution. Negative coverage older than an hour warns unavailable;
+  stale known threats still warn and require the existing acknowledgement.
+- `background/lifecycle/reputationRefresh.ts` registers a five-minute alarm and
+  starts non-blocking initialization on every worker startup. Downloads use fixed
+  public snapshot URLs, no user identifiers, a 15-second deadline, and 8/4 MiB
+  decompressed ceilings. Phishing revalidates every five minutes; directory data
+  every 12 hours. ETags/check timestamps survive worker restarts; 304 never renews
+  upstream `fetchedAt`. Failed or invalid/rollback updates preserve the last good
+  snapshot. Connection checks never wait for an upstream request, initiate refresh,
+  or fall back to the old hostname API. Startup failure cannot block wallet recovery.
+- The additive `walletchan-reputation-v1` IndexedDB database contains public lists
+  only and leaves accounts, permissions, vaults, and pending queues unchanged.
+  Older installs need no migration: bundled `public/reputation/*.json` data covers
+  empty/corrupt/unavailable caches immediately, while remote updates are independent.
+  Refresh those checked-in assets with `tsx scripts/sync-reputation-snapshots.ts`.
+  Connection icons accept packaged/browser-cache/raster-data sources only.
+  `getDappConnectionFavicon` resolves an opaque pending request ID, verifies the
+  live requesting tab origin, and reads Chrome’s processed `/_favicon/` cache
+  for that exact page. Only a bounded PNG data URL reaches the renderer; no
+  remote favicon URL is fetched. This lookup is independent of reputation and
+  never delays Connect. Unsupported browsers and missing/closed tabs keep the
+  icon hidden. Missing or failed icons leave no placeholder frame,
+  and never trigger a remote favicon lookup. Explicit browser directory search
+  and ENS contenthash provenance remain
+  separate features with their existing network behavior. Legacy backend routes
+  remain available for older extension releases.
 - Request surfaces share the same origin presentation formatter. When
   WalletChan Browser is disabled, hosted and local gateway origins are not
   rewritten through the ENS resolution cache: connection, transaction,

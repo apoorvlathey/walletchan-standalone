@@ -23,6 +23,7 @@ function dependencies(overrides: Record<string, unknown> = {}): any {
     getDappPermissions: async () => ({}),
     handleGetDappConnectionContext: async () => ({ success: true }),
     getPendingDappConnectionRequests: async () => [],
+    getDappConnectionFavicon: async () => ({ success: true }),
     getDappConnectionReputation: async () => ({
       success: true,
       reputation: { status: "unverified", reason: "not-listed" },
@@ -158,6 +159,17 @@ test("trusted permission reads and revocation preserve response shapes", async (
     success: true,
     origin: "https://one.example",
   });
+});
+
+test("trusted favicon lookup forwards only the pending request id, never caller page URLs", async () => {
+  let received: unknown;
+  const capture = responseCapture();
+  const route = createBackgroundDappPermissionMessageRouter(dependencies({
+    getDappConnectionFavicon: async (requestId: unknown) => { received = requestId; return { success: true }; },
+  }));
+  route({ type: "getDappConnectionFavicon", requestId: "pending-connect", pageUrl: "https://forged.example", tabId: 99 }, {} as any, capture.sendResponse);
+  assert.deepEqual(await capture.response, { success: true });
+  assert.equal(received, "pending-connect");
 });
 
 test("trusted reputation lookup forwards only the opaque pending request id", async () => {

@@ -319,6 +319,19 @@ mismatched account IDs.
 | next    | Deferred onboarding seed backup                                       | `seedGroups[*].backupPending?: true` is optional non-secret metadata set only for newly generated onboarding wallets. Existing/imported groups omit it; no eager migration or ciphertext rewrite. Verify reminder persistence across lock/restart and exact-group removal after master-authorized confirmation. |
 | next    | Transactional onboarding + lazy/authenticated key hardening             | Fresh setup writes the additive, non-secret `onboardingInitialization` marker before any wallet material. Missing is normal for existing users; a complete wallet is never rolled back because marker cleanup failed, while an owned/abandoned incomplete setup can be removed safely. `passkeyUnlock` is created only after explicit biometric setup. Missing data means biometric unlock is disabled. V1 passkeys remain readable; passkey setup atomically adds the V2 dedicated-key mnemonic vault and authenticated key check, while ordinary password unlock does not rewrite V1 phrases. A partial older `encryptedVaultKeyMaster` + legacy `encryptedApiKey` state converts on the next master unlock, while passkey/agent unlock fails clearly until then. Missing/invalid `autoLockTimeout` becomes the finite 15-minute default; an exact stored `0` remains explicit Never. Browsers without native `storage.session` proactively delete old fallback password-recovery halves and keep Never sessions in memory only; the cleanup also removes stale local fallback ciphertext after a browser later gains native session support without disrupting a valid current native session. Wallet reset rotates `walletConnectStorageNamespace` so replacement wallets cannot inherit SDK sessions, and clears bounded encrypted `sponsoredTransferIntents` retry state. Optional pending-request authority/tag fields and `txHistory.broadcastUncertain` are additive; old stored rows remain decodable and routes fail closed rather than guessing missing authority. No install-time secret decryption or destructive key-format migration is required. Reset, passkey removal, and master-password change clear the passkey wrapper. |
 
+### Local reputation snapshot updates (next)
+
+This change adds only the disposable `walletchan-reputation-v1` IndexedDB cache.
+Existing wallet keys, permissions, and pending request shapes are unchanged;
+no eager migration or unlock is needed. Refresh packaged snapshots with
+`pnpm --filter @walletchan/extension exec tsx scripts/sync-reputation-snapshots.ts`
+before packaging. Validate their schemas/revisions, empty/corrupt/stale caches,
+first-run offline coverage, worker restarts, and local connection checks with
+zero hostname/search/favicon egress. Compare the candidate against the actual
+latest released Chrome ZIP in a disposable profile, setting
+`EXTENSION_QA_BASELINE_VERSION` to that release. Backend legacy endpoints remain
+available for older clients; do not retire them with this release.
+
 ### Testing an update locally
 
 Use a disposable browser profile with synthetic accounts. Never delete credential

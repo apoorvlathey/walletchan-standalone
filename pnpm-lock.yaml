@@ -217,6 +217,9 @@ importers:
       '@metamask/delegation-deployments':
         specifier: ^1.4.0
         version: 1.4.0
+      '@metamask/phishing-controller':
+        specifier: 12.6.0
+        version: 12.6.0(@babel/runtime@7.29.7)
       '@playwright/test':
         specifier: ^1.61.1
         version: 1.61.1

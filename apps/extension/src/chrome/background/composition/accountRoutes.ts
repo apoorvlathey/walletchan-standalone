@@ -100,6 +100,7 @@ import { handleConfirmTrezorSignatureRequest } from "../../trezor/signatureConfi
 import { clearTxHistoryForAddresses } from "../../txHistoryStorage";
 import { assertPrivacyAccountRemovalSafe } from "../../privacy/accountSafety";
 import { getDappConnectionReputation } from "../../dapp/reputationClient";
+import { getDappConnectionFavicon } from "../../dapp/connectionFavicon";
 
 export function composeAccountRoutes(pending: PendingResolutionComposition) {
   const routeBackgroundSafeAccountMessage =
@@ -112,6 +113,7 @@ export function composeAccountRoutes(pending: PendingResolutionComposition) {
       handleGetDappConnectionContext,
       getPendingDappConnectionRequests,
       getDappConnectionReputation,
+      getDappConnectionFavicon,
       handleConfirmDappConnection,
       handleRejectDappConnection,
       handleRevokeDappPermission,

@@ -23,3 +23,20 @@ expose an unrelated account. Page-discovered RPCs never handle signing,
 submission, account/chain mutation, nonce/code reads, gas estimation, or
 stateful filters; failures return `forwarded: false` to the authoritative
 extension RPC path.
+
+## Local reputation
+
+`reputationClient.ts` resolves only durable request IDs. `reputation/snapshot.ts`
+validates bounded schemas and content revisions; `repository.ts` owns the
+separate public IndexedDB cache; `store.ts` coordinates local initialization,
+last-good updates, persisted intervals and failure handling; `runtime.ts` binds
+fixed, bounded download and packaged-asset adapters. `detector.ts` checks lists
+locally with existing warning precedence. No connection check can download data
+or transmit a checked hostname. `hostnameMatcher.ts` preserves the pinned
+backend legacy V2 matching semantics without its controller dependency; parity
+tests compare both implementations. Bundled assets cover older installs without
+migration. Only lifecycle startup/alarms call remote refresh.
+
+`connectionFavicon.ts` reads only Chrome’s processed favicon cache for the
+live, exact-origin tab of a durable pending request. The wallet-UI-only route
+accepts no page URL, returns bounded PNG data, and has no remote fallback.

@@ -43,6 +43,11 @@ export const WALLETCHAN_VAULT_DATA_API = `${WALLETCHAN_API_BASE}/vault-data`;
 export const WALLETCHAN_CLEAR_SIGNING_API = `${WALLETCHAN_API_BASE}/clearsigning/descriptor`;
 export const WALLETCHAN_PIMLICO_PROXY_BASE = `${WALLETCHAN_API_BASE}/gas/pimlico`;
 export const WALLETCHAN_DOMAIN_REPUTATION_API = `${WALLETCHAN_API_BASE}/domain-reputation`;
+// Public, identical-for-every-client datasets; never append a hostname/query.
+export const REPUTATION_SNAPSHOT_URLS = {
+  phishing: "https://walletchandomain-reputation-production.up.railway.app/v1/snapshots/phishing",
+  directory: "https://walletchandomain-reputation-production.up.railway.app/v1/snapshots/directory",
+} as const;
 
 // Address labels, function signatures, and verified contract source / ABI
 export const ETH_SH_LABELS_BASE = "https://eth.sh/api/labels";

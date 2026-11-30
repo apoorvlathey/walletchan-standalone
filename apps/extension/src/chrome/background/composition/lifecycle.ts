@@ -71,6 +71,8 @@ import { registerTabAccountLifecycle } from "../lifecycle/tabAccounts";
 import { registerTrustedUiPortLifecycle } from "../lifecycle/trustedUiPorts";
 import { startSafeSync } from "../../safe/sync";
 import { registerPrivacyAspRefreshLifecycle } from "../lifecycle/privacyAspRefresh";
+import { registerReputationRefreshLifecycle } from "../lifecycle/reputationRefresh";
+import { reputationStore } from "../../dapp/reputation/runtime";
 
 export type BackgroundMessageListener = (
   message: any,
@@ -81,6 +83,11 @@ export type BackgroundMessageListener = (
 export function registerBackgroundLifecycle(
   onMessage: BackgroundMessageListener,
 ): void {
+  registerReputationRefreshLifecycle({
+    alarms: chrome.alarms,
+    initialize: () => reputationStore.initialize(),
+    refresh: () => reputationStore.refresh(),
+  });
   void migrateTabAccountStorage().catch((error) =>
     console.warn("[WalletChan] Tab selection migration deferred", error),
   );
