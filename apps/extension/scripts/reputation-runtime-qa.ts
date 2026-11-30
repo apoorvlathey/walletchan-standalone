@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import os from "node:os";
+import { createServer } from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium, type BrowserContext, type Page } from "@playwright/test";
@@ -10,6 +11,27 @@ const app = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const profile = await mkdtemp(
   path.join(os.tmpdir(), "walletchan-reputation-qa-"),
 );
+const iconBytes = await readFile(path.join(app, "public/icons/icon128.png"));
+let iconRequests = 0;
+const site = createServer((request, response) => {
+  if (request.url === "/dapp-icon.png") {
+    iconRequests++;
+    response.writeHead(200, {
+      "content-type": "image/png",
+      "cache-control": "public, max-age=86400",
+    });
+    response.end(iconBytes);
+  } else {
+    response.writeHead(200, { "content-type": "text/html" });
+    response.end(
+      '<!doctype html><title>Cached favicon fixture</title><link rel="icon" href="/dapp-icon.png">',
+    );
+  }
+});
+await new Promise<void>((resolve) => site.listen(0, "127.0.0.1", resolve));
+const address = site.address();
+assert.ok(address && typeof address !== "string");
+const siteOrigin = `http://127.0.0.1:${address.port}`;
 const assets = Object.fromEntries(
   await Promise.all(
     ["phishing", "directory"].map(
@@ -180,7 +202,10 @@ try {
     false,
   );
   await page
-    .getByText("I understand this site may be malicious and want to continue.", { exact: true })
+    .getByText(
+      "I understand this site may be malicious and want to continue.",
+      { exact: true },
+    )
     .click();
   assert.equal(
     await page
@@ -190,6 +215,52 @@ try {
   );
   console.log(
     "Known threat acknowledgement remains required before Connect is enabled.",
+  );
+  const dapp = await context.newPage();
+  await dapp.goto(siteOrigin);
+  const tab = await page.evaluate(async (origin) => {
+    for (let attempt = 0; attempt < 100; attempt++) {
+      const tabs = await chrome.tabs.query({});
+      const tab = tabs.find((entry) => entry.url?.startsWith(origin));
+      if (tab?.favIconUrl) return { id: tab.id, favicon: tab.favIconUrl };
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    throw new Error("Chrome did not populate the tab favicon");
+  }, siteOrigin);
+  assert.equal(tab.favicon, `${siteOrigin}/dapp-icon.png`);
+  const cachedPending = {
+    id: "qa-browser-cached-icon",
+    origin: siteOrigin,
+    hostname: "127.0.0.1",
+    tabId: tab.id,
+    timestamp: Date.now(),
+  };
+  await page.evaluate(
+    async (value) =>
+      chrome.storage.local.set({ pendingDappConnectionRequests: [value] }),
+    cachedPending,
+  );
+  const hits = iconRequests;
+  const cached = await ok(page, {
+    type: "getDappConnectionFavicon",
+    requestId: cachedPending.id,
+    pageUrl: "https://forged-host.invalid",
+  });
+  assert.ok(
+    cached.favicon?.startsWith("data:image/png;base64,"),
+    "cached Chrome icon missing",
+  );
+  await page.reload();
+  await page.locator('img[src^="data:image/png;base64,"]').first().waitFor();
+  await page.waitForFunction((src: string) => [...document.images].some((image) => image.src === src && image.complete && image.naturalWidth > 0), cached.favicon);
+  await page.screenshot({ path: "/tmp/walletchan-cached-tab-favicon.png" });
+  assert.equal(
+    iconRequests,
+    hits,
+    "connection review re-fetched the site's favicon",
+  );
+  console.log(
+    "Browser tab's cached favicon rendered; additional site icon requests: 0",
   );
   const egress = requests.slice(before).filter((url) => /^https?:/u.test(url));
   const forbidden = egress.filter((url) =>
@@ -211,4 +282,5 @@ try {
 } finally {
   await context?.close();
   await rm(profile, { recursive: true, force: true });
+  await new Promise<void>((resolve) => site.close(() => resolve()));
 }

@@ -16,3 +16,7 @@
 `DappConnectionConfirmation.tsx` remains the public composition root. The
 background service worker owns network effects; this folder only formats and
 presents the result.
+
+`useDappConnectionFavicon.ts` reads the request-bound browser-cache icon
+independently of reputation. Missing icons never delay Connect; results are
+cancelled across request changes. No remote source is assigned or fetched.

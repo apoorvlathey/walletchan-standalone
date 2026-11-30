@@ -1453,7 +1453,13 @@ The extension maintains address consistency between storage and the active accou
   Older installs need no migration: bundled `public/reputation/*.json` data covers
   empty/corrupt/unavailable caches immediately, while remote updates are independent.
   Refresh those checked-in assets with `tsx scripts/sync-reputation-snapshots.ts`.
-  Connection icons accept packaged/browser-cache/raster-data sources only; a
+  Connection icons accept packaged/browser-cache/raster-data sources only.
+  `getDappConnectionFavicon` resolves an opaque pending request ID, verifies the
+  live requesting tab origin, and reads Chrome’s processed `/_favicon/` cache
+  for that exact page. Only a bounded PNG data URL reaches the renderer; no
+  remote favicon URL is fetched. This lookup is independent of reputation and
+  never delays Connect. Unsupported browsers and missing/closed tabs keep the
+  existing fallback. A
   missing remote icon uses the existing monogram rather than contacting a favicon
   service. Explicit browser directory search and ENS contenthash provenance remain
   separate features with their existing network behavior. Legacy backend routes

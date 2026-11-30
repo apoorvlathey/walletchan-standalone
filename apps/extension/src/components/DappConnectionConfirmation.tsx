@@ -5,6 +5,7 @@ import type { PendingDappConnectionRequest } from "@/chrome/requests/dappPermiss
 import DappConnectionAccountSelector from "@/components/DappConnectionAccountSelector";
 import { ConfirmationScreen } from "@/components/ui";
 import { localConnectionIcon } from "@/components/DappConnection/connectionIcon";
+import { useDappConnectionFavicon } from "@/components/DappConnection/useDappConnectionFavicon";
 import { useDappOriginFormatter } from "@/hooks/useDappOriginDisplay";
 import DappSiteIcon from "@/components/DappSiteIcon";
 import DisplayModeMenu from "@/components/DisplayModeMenu";
@@ -130,7 +131,8 @@ export default function DappConnectionConfirmation({
   useEffect(() => {
     setRiskAcknowledged(false);
   }, [request.id, reputationStatus]);
-  const favicon = localConnectionIcon(displayOrigin.faviconSrc, request.favicon, displayOrigin.faviconFallbackSrc);
+  const cachedFavicon = useDappConnectionFavicon(request.id);
+  const favicon = localConnectionIcon(cachedFavicon, displayOrigin.faviconSrc, request.favicon, displayOrigin.faviconFallbackSrc);
 
   const finish = async (type: "confirmDappConnection" | "rejectDappConnection") => {
     if (type === "confirmDappConnection") {

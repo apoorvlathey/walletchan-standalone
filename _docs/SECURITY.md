@@ -411,7 +411,12 @@ hostname and checks local datasets; renderer-supplied hostnames are ignored.
 This path never initiates a remote request. Custom allowlist subdomains remain
 explicit and dot-boundary checked; threat/fuzzy matches win over recognition.
 Connection icons use packaged/browser-cache/raster-data sources or a monogram,
-never automatic remote favicon fetches. The explicit launcher directory search
+never automatic remote favicon fetches. `getDappConnectionFavicon` is wallet-UI-only
+and accepts only a pending request ID. The background verifies that request’s
+live tab still has its exact origin, builds the same-extension Chrome favicon
+cache URL internally, and returns only signature-checked PNG data (128 KiB cap,
+1.5-second fetch timeout). Caller-supplied page/icon URLs are ignored. No remote
+or Firefox fallback is introduced. The explicit launcher directory search
 and optional ENS contenthash provenance retain their separate network behavior.
 The exact launcher may also call `ens-cache-browser-image` with a public image
 URL returned by the directory or connected-dapp projection. This is a distinct
