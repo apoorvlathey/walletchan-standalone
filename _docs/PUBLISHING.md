@@ -113,7 +113,9 @@ The [release workflow](/.github/workflows/release.yml) triggers on `v*` tags and
    `gh release verify` and `gh release verify-asset` for all three assets.
 
 `.github/scripts/publish-release.mjs` owns this sequence. Release jobs are
-serialized per tag. The workflow checks out release tooling separately from
+serialized per tag. Draft lookup falls back to the paginated releases list
+when GitHub's by-tag endpoint returns 404; it rejects multiple matches and
+keeps other API errors fatal. The workflow checks out release tooling separately from
 source, so a manual dispatch from master can use current publishing safeguards
 while building an unchanged older tag. The publishing helper's fixture tests
 run before dependency installation.

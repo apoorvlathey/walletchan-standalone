@@ -17,7 +17,7 @@ function fixture(t, options = {}) {
   writeFileSync(notes, "Test release");
   const calls = [], assets = new Map();
   let tagReads = 0;
-  let release = options.existing ? { ...options.existing } : null;
+  let release = options.existing ? { tag_name: "v9.9.9", ...options.existing } : null;
   if (options.extraAsset) assets.set("unexpected.zip", Buffer.from("unexpected"));
   const run = (command, args) => {
     calls.push([command, ...args]);
@@ -29,14 +29,20 @@ function fixture(t, options = {}) {
         return JSON.stringify({ sha: options.wrongTag || (options.movedTag && tagReads > 1) ? "wrong" : "abc123" });
       }
       if (options.apiFailure) throw Object.assign(new Error("Forbidden"), { stdout: '{"status":403}' });
-      if (!release) throw Object.assign(new Error("Not Found"), { stdout: '{"status":404}' });
-      return JSON.stringify({ ...release, assets: [...assets.keys()].map(name => ({ name })) });
+      const metadata = release && { ...release, assets: [...assets.keys()].map(name => ({ name })) };
+      if (args[1].endsWith("/releases?per_page=100")) {
+        assert.ok(args.includes("--paginate") && args.includes("--slurp"));
+        // Keep the matching draft on a later page, after unrelated releases.
+        return JSON.stringify([[{ tag_name: "v1.0.0", draft: false }], metadata ? [metadata] : [], options.duplicateDraft && metadata ? [metadata] : []]);
+      }
+      if (!release || release.draft) throw Object.assign(new Error("Not Found"), { stdout: '{"status":404}' });
+      return JSON.stringify(metadata);
     }
     assert.equal(args[0], "release");
     switch (args[1]) {
       case "create":
         assert.ok(args.includes("--draft"));
-        release = { draft: true };
+        release = { tag_name: "v9.9.9", draft: true };
         break;
       case "upload":
         assert.equal(release.draft, true);
@@ -50,7 +56,7 @@ function fixture(t, options = {}) {
         break;
       }
       case "edit":
-        if (args.includes("--draft=false")) release = { draft: false, immutable: !options.mutable };
+        if (args.includes("--draft=false")) release = { ...release, draft: false, immutable: !options.mutable };
         break;
       case "verify":
       case "verify-asset":
@@ -72,6 +78,8 @@ for (const existing of [undefined, { draft: true }]) {
     f.publish();
     const publishing = f.calls.findIndex(c => c.includes("--draft=false"));
     assert.ok(f.calls.findIndex(c => c.includes("download")) < publishing);
+    assert.equal(f.calls.filter(c => c.includes("create")).length, existing ? 0 : 1);
+    assert.ok(f.calls.some(c => c.includes("--paginate") && c.includes("--slurp")));
     assert.ok(f.calls.findIndex(c => c.includes("verify")) > publishing);
     assert.equal(f.calls.filter(c => c.includes("verify-asset")).length, 3);
     assert.match(f.assets.get("SHA256SUMS").toString(), /^[a-f0-9]{64}  walletchan-v9\.9\.9\.zip\n[a-f0-9]{64}  walletchan-firefox-v9\.9\.9\.zip\n$/);
@@ -83,6 +91,7 @@ for (const [name, options, message] of [
   ["wrong source tag", { wrongTag: true }, /differs from built source/],
   ["tag moved during upload", { movedTag: true }, /differs from built source/],
   ["API failure", { apiFailure: true }, /Forbidden/],
+  ["ambiguous drafts", { existing: { draft: true }, duplicateDraft: true }, /Multiple releases/],
   ["tampered upload", { corrupt: true }, /differs from local build/],
   ["unexpected draft asset", { existing: { draft: true }, extraAsset: true }, /exactly/],
 ]) {
