@@ -11,6 +11,7 @@ import {
 } from "./nativeCurrency";
 import { getPortfolioPriceMap } from "./portfolioPrices";
 import { enrichTokenChanges } from "./tokenEnrichment";
+import { attachErc1155Changes } from "./erc1155Enrichment";
 import type {
   RawSimulationResult,
   SimulationResult,
@@ -32,7 +33,7 @@ export async function buildSimulationResult(
   if (cachedTokenChanges) {
     const native = getNativeCurrency(chainId);
     const nativeChange = buildUnpricedNativeChange(raw.ethDelta, native);
-    return {
+    return attachErc1155Changes(client, {
       txSuccess: raw.txSuccess,
       nativeChange,
       tokenChanges: cachedTokenChanges,
@@ -41,7 +42,7 @@ export async function buildSimulationResult(
       simulationFailed: false,
       metadataComplete:
         cachedTokenChanges.length === 0 && nativeChange === null,
-    };
+    }, raw.erc1155Deltas);
   }
 
   const { changes: tokenChanges, metadataComplete } =
@@ -104,5 +105,5 @@ export async function buildSimulationResult(
     tokenChangesCount: tokenChanges.length,
     metadataComplete,
   });
-  return finalResult;
+  return attachErc1155Changes(client, finalResult, raw.erc1155Deltas);
 }

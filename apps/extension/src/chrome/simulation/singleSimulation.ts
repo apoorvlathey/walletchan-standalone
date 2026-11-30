@@ -30,6 +30,7 @@ import {
   SIMULATOR_ABI,
 } from "./simulatorContract";
 import { buildIsolatedSimulatorOverride } from "./simulatorOverride";
+import { callSimulatorWithLogs } from "./simulatorCall";
 import type {
   RawSimulationResult as RawSimResult,
   SimulationResult,
@@ -199,7 +200,8 @@ export async function simulateAssetChanges(
       const retryOverrides = await buildRetryOverrides(client, from, to, candidates);
       console.log("[TxSim] Built retry overrides:", retryOverrides.length, "addresses");
       const retryResult = await runSimulation(client, from, to, value, data, candidates, retryOverrides);
-      if (retryResult.tokens.length > 0 || retryResult.ethDelta !== 0n) {
+      if (retryResult.tokens.length > 0 || retryResult.ethDelta !== 0n ||
+          retryResult.nftsReceived.length > 0 || retryResult.erc1155Deltas?.some((entry) => entry.delta !== 0n)) {
         console.log("[TxSim] Retry succeeded! tokens:", retryResult.tokens.length, "ethDelta:", retryResult.ethDelta.toString());
         return attachApprovals(
           await buildSimulationResult(
@@ -254,7 +256,7 @@ async function runSimulation(
   const label = extraOverrides.length > 0 ? "[TxSim retry]" : "[TxSim]";
   console.log(`${label} Running eth_call simulation (extraOverrides: ${extraOverrides.length})...`);
 
-  const result = await client.call({
+  const result = await callSimulatorWithLogs(client, {
     account: from,
     to: from,
     data: callData,
@@ -290,6 +292,7 @@ async function runSimulation(
     tokens: tokens as Address[],
     deltas: deltas as bigint[],
     nftsReceived: normalizedNftsReceived,
+    erc1155Deltas: result.erc1155Deltas,
   };
 }
 

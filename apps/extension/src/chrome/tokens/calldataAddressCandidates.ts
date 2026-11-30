@@ -21,7 +21,10 @@ export function extractCalldataAddressCandidates(
     const raw = `0x${match[1]}`;
     const lower = raw.toLowerCase();
     if (
-      lower === "0x0000000000000000000000000000000000000000" ||
+      // ABI integers (NFT IDs, quantities, offsets) also look like addresses.
+      // Reserved EVM precompiles are never token-contract candidates; probing
+      // e.g. pairing with balanceOf calldata can exhaust the entire multicall.
+      BigInt(raw) <= 0x11n ||
       seen.has(lower)
     ) {
       continue;
