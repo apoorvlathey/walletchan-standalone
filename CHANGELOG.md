@@ -10,6 +10,10 @@ To regenerate the `[Unreleased]` section from git diffs, invoke the `/changelog`
 
 ## [Unreleased]
 
+_Nothing yet._
+
+## [4.4.0] - 2026-11-30
+
 ### Added
 
 - Chain-specific Send recipients such as `name.eth@base` and `0x…@eip155:8453`, with optional address-and-network checksums and explicit network-mismatch guidance.
@@ -908,7 +912,8 @@ This release is a full rebuild of the wallet — multiple account types, a real 
 - View address on Debank from the homepage.
 - Lock-wallet button and footer attribution.
 
-[Unreleased]: https://github.com/walletchan/walletchan/compare/v4.3.0...HEAD
+[Unreleased]: https://github.com/walletchan/walletchan/compare/v4.4.0...HEAD
+[4.4.0]: https://github.com/walletchan/walletchan/compare/v4.3.0...v4.4.0
 [4.3.0]: https://github.com/walletchan/walletchan/compare/v4.2.0...v4.3.0
 [4.2.0]: https://github.com/walletchan/walletchan/compare/v4.1.0...v4.2.0
 [4.1.0]: https://github.com/apoorvlathey/walletchan/compare/v4.0.0...v4.1.0
