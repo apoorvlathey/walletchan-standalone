@@ -95,8 +95,47 @@ release source; rebuild if the merged source differs from the validated branch.
 
 The [release workflow](/.github/workflows/release.yml) triggers on `v*` tags and:
 
-1. Runs `pnpm zip` (which builds the extension and creates the zip)
-2. Publishes `walletchan-vX.Y.Z.zip` to [GitHub Releases](https://github.com/walletchan/walletchan/releases)
+1. Builds the Chrome and Firefox ZIPs with `pnpm zip` and `pnpm zip:firefox`.
+2. Generates `SHA256SUMS` for the exact final ZIPs.
+3. Creates or resumes a draft release and uploads both ZIPs and the checksum file.
+4. Requires exactly those three assets, downloads them again and checks every
+   byte against the local build hashes. Rechecks the remote tag against the
+   built source commit before publication.
+5. Publishes the draft. Repository immutable releases must be enabled: GitHub
+   locks the assets/tag and automatically signs a release attestation.
+6. Requires the published release to report `immutable: true`, then runs
+   `gh release verify` and `gh release verify-asset` for all three assets.
+
+`.github/scripts/publish-release.mjs` owns this sequence. Release jobs are
+serialized per tag. The workflow checks out release tooling separately from
+source, so a manual dispatch from master can use current publishing safeguards
+while building an unchanged older tag. The publishing helper's fixture tests
+run before dependency installation.
+
+An administrator can enable and check the repository setting with:
+
+```bash
+gh api --method PUT repos/walletchan/walletchan/immutable-releases
+gh api repos/walletchan/walletchan/immutable-releases
+```
+
+Enablement applies to future publications; existing published releases do not
+become immutable automatically. The workflow token only needs `contents: write`;
+it does not receive administration permissions or a permanent signing key.
+
+After downloading release assets, users can verify them with a recent GitHub CLI:
+
+```bash
+gh release verify vX.Y.Z --repo walletchan/walletchan
+gh release verify-asset vX.Y.Z ./walletchan-vX.Y.Z.zip --repo walletchan/walletchan
+gh release verify-asset vX.Y.Z ./walletchan-firefox-vX.Y.Z.zip --repo walletchan/walletchan
+sha256sum -c SHA256SUMS
+```
+
+The signed attestation binds the release tag, commit and asset digests. It is
+release-integrity evidence, not a claim of reproducible builds or independent
+build-provenance attestation. Published ZIPs cannot be replaced or extended;
+corrections require a new version. Release titles and notes remain editable.
 
 Release notes come from the matching version section in the root `CHANGELOG.md`,
 with its full-changelog link. `.github/scripts/release-notes.mjs` extracts that
@@ -124,17 +163,20 @@ Users can download the zip from GitHub Releases and load it as an unpacked exten
 
 Once approved, **CWS users** receive the update.
 
-### Retry an existing tag
+### Retry an unpublished tag or draft
 
 The Release workflow also supports `workflow_dispatch` with an existing `tag`
-(such as `v4.3.0`). Dispatch it from `master` to use current CI tooling while
-checking out and building the unchanged tagged source. The workflow verifies
+whose release is missing or still draft. Dispatch it from `master` to use
+current CI tooling while checking out and building the unchanged tagged source. The workflow verifies
 the tag/version and commit, installs pinned Anvil and Playwright Chromium, runs
 the full security suite, and requires a clean checkout before packaging. Do not
-move a released tag to repair CI.
+move a released tag to repair CI. The publisher refuses an already published
+release without uploading or replacing anything. Retry packaging only while
+missing or draft. If publication succeeded but the final verification step
+failed, rerun the verification commands above; do not rebuild or republish.
 
 ```bash
-gh workflow run release.yml --ref master -f tag=v4.3.0
+gh workflow run release.yml --ref master -f tag=vX.Y.Z
 ```
 
 ### Manual release (optional)
@@ -155,7 +197,17 @@ pnpm zip        # builds + zips with `key` (for GitHub Release)
 pnpm zip:cws    # builds + zips without `key` (for CWS upload)
 ```
 
-Then upload `apps/extension/zip/walletchan-vX.Y.Z.zip` to a new GitHub release.
+Also build the Firefox release ZIP with `pnpm zip:firefox`. Use the shared
+publisher from a checkout of the exact tagged source, with prepared release
+notes and a Contents-write GitHub token:
+
+```bash
+GITHUB_REPOSITORY=walletchan/walletchan node .github/scripts/publish-release.mjs vX.Y.Z /path/to/release-notes.md
+```
+
+For historical source without this helper, use the current helper's absolute
+path while keeping the tagged source checkout as the working directory. Never
+publish an empty release first: all assets must be verified while still draft.
 
 ## GitHub Releases (Sideloading)
 

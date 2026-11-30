@@ -11,29 +11,52 @@ on:
     tags:
       - "v*"
 
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
 jobs:
   release:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
       RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+    defaults:
+      run:
+        working-directory: release-source
     permissions:
       contents: write
 
     steps:
-      - name: Checkout
+      - name: Checkout release tooling
+        uses: actions/checkout@v4
+        with:
+          path: release-tooling
+          sparse-checkout: .github/scripts
+
+      - name: Checkout release source
         uses: actions/checkout@v4
         with:
           ref: ${{ inputs.tag || github.ref }}
+          path: release-source
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
+        with:
+          package_json_file: release-source/package.json
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version-file: ".nvmrc"
+          node-version-file: "release-source/.nvmrc"
           cache: "pnpm"
+          cache-dependency-path: release-source/pnpm-lock.yaml
+
+      - name: Check immutable-release tooling
+        run: |
+          gh release verify --help > /dev/null
+          gh release verify-asset --help > /dev/null
+          node --test "$GITHUB_WORKSPACE/release-tooling/.github/scripts/publish-release.test.mjs"
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -72,13 +95,7 @@ jobs:
       - name: Create Firefox zip
         run: pnpm zip:firefox
 
-      - name: Create Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ env.RELEASE_TAG }}
-          name: ${{ env.RELEASE_TAG }}
-          fail_on_unmatched_files: true
-          files: |
-            apps/extension/zip/walletchan-v${{ steps.version.outputs.version }}.zip
-            apps/extension/zip/walletchan-firefox-v${{ steps.version.outputs.version }}.zip
-          body_path: ${{ runner.temp }}/release-notes.md
+      - name: Publish and verify immutable release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node "$GITHUB_WORKSPACE/release-tooling/.github/scripts/publish-release.mjs" "$RELEASE_TAG" "$RUNNER_TEMP/release-notes.md"
