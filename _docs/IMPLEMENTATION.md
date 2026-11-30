@@ -1447,6 +1447,17 @@ The extension maintains address consistency between storage and the active accou
   failure warns but does not prevent connection. Reputation is live
   presentation state and is never added to `dappPermissions` or
   `pendingDappConnectionRequests`.
+- Backend preparation for local reputation checks is additive: the reputation
+  service exposes public `GET /v1/snapshots/phishing` and
+  `GET /v1/snapshots/directory` downloads with schema version, content revision,
+  source freshness, gzip, ETag revalidation, and CORS. Its existing authenticated
+  `POST /v1/domain/check` and website proxy remain unchanged; released extensions
+  still perform the lookups described above. The directory syncs the bulk
+  DeFiLlama protocol feed and curated GitHub domains every 12 hours, independently
+  of five-minute phishing sync and legacy readiness. It persists separate
+  current/previous snapshots and retains the last good data on failure. No
+  extension storage or privacy behavior changes in this backend stage. See
+  `apps/domain-reputation/README.md` for the API contract and client constraints.
 - Request surfaces share the same origin presentation formatter. When
   WalletChan Browser is disabled, hosted and local gateway origins are not
   rewritten through the ENS resolution cache: connection, transaction,

@@ -2,10 +2,14 @@ import { serve } from "@hono/node-server";
 import { createApp } from "./app.js";
 import { SnapshotManager } from "./snapshotManager.js";
 import { SnapshotRepository } from "./snapshotRepository.js";
+import { DirectoryManager } from "./directory/manager.js";
+import { DirectoryRepository } from "./directory/repository.js";
 
 const serviceToken = process.env.DOMAIN_REPUTATION_SERVICE_TOKEN?.trim() ?? "";
 if (serviceToken.length < 32) {
-  throw new Error("DOMAIN_REPUTATION_SERVICE_TOKEN must be at least 32 characters");
+  throw new Error(
+    "DOMAIN_REPUTATION_SERVICE_TOKEN must be at least 32 characters",
+  );
 }
 
 const port = Number(process.env.PORT || 42110);
@@ -18,9 +22,14 @@ const dataDirectory =
   new URL("../data", import.meta.url).pathname;
 const manager = new SnapshotManager(new SnapshotRepository(dataDirectory));
 await manager.start();
+const directory = new DirectoryManager(new DirectoryRepository(dataDirectory));
+// The new dataset must never hold up legacy readiness or hostname checks.
+void directory.start().catch(() => {
+  console.error("[domain-reputation]", { event: "directory_start_failed" });
+});
 
 const server = serve({
-  fetch: createApp(manager, serviceToken).fetch,
+  fetch: createApp(manager, serviceToken, directory).fetch,
   port,
 });
 
@@ -32,6 +41,7 @@ console.info("[domain-reputation]", {
 
 function shutdown() {
   manager.stop();
+  directory.stop();
   server.close(() => process.exit(0));
 }
 
