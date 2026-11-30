@@ -8,6 +8,9 @@ patchedDependencies:
   '@trezor/connect-common@10.0.1':
     hash: uchodsl7c2czjyjyiueduypt6u
     path: patches/@trezor__connect-common@10.0.1.patch
+  '@walletconnect/core@2.23.9':
+    hash: cbkqboa3eah6vycuyx2ulwdgxu
+    path: patches/@walletconnect__core@2.23.9.patch
 
 importers:
 
@@ -164,7 +167,7 @@ importers:
         version: link:../../packages/shared
       '@walletconnect/core':
         specifier: 2.23.9
-        version: 2.23.9(bufferutil@4.1.0)(typescript@5.9.3)(utf-8-validate@5.0.10)(zod@3.25.76)
+        version: 2.23.9(patch_hash=cbkqboa3eah6vycuyx2ulwdgxu)(bufferutil@4.1.0)(typescript@5.9.3)(utf-8-validate@5.0.10)(zod@3.25.76)
       '@walletconnect/utils':
         specifier: 2.23.9
         version: 2.23.9(typescript@5.9.3)(zod@3.25.76)
@@ -11175,7 +11178,7 @@ snapshots:
 
   '@reown/walletkit@1.5.5(bufferutil@4.1.0)(typescript@5.9.3)(utf-8-validate@5.0.10)(zod@3.25.76)':
     dependencies:
-      '@walletconnect/core': 2.23.9(bufferutil@4.1.0)(typescript@5.9.3)(utf-8-validate@5.0.10)(zod@3.25.76)
+      '@walletconnect/core': 2.23.9(patch_hash=cbkqboa3eah6vycuyx2ulwdgxu)(bufferutil@4.1.0)(typescript@5.9.3)(utf-8-validate@5.0.10)(zod@3.25.76)
       '@walletconnect/jsonrpc-provider': 1.0.14
       '@walletconnect/jsonrpc-utils': 1.0.8
       '@walletconnect/logger': 3.0.2
@@ -13174,7 +13177,7 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@walletconnect/core@2.23.9(bufferutil@4.1.0)(typescript@5.9.3)(utf-8-validate@5.0.10)(zod@3.25.76)':
+  '@walletconnect/core@2.23.9(patch_hash=cbkqboa3eah6vycuyx2ulwdgxu)(bufferutil@4.1.0)(typescript@5.9.3)(utf-8-validate@5.0.10)(zod@3.25.76)':
     dependencies:
       '@walletconnect/heartbeat': 1.2.2
       '@walletconnect/jsonrpc-provider': 1.0.14
@@ -13464,7 +13467,7 @@ snapshots:
 
   '@walletconnect/sign-client@2.23.9(bufferutil@4.1.0)(typescript@5.9.3)(utf-8-validate@5.0.10)(zod@3.25.76)':
     dependencies:
-      '@walletconnect/core': 2.23.9(bufferutil@4.1.0)(typescript@5.9.3)(utf-8-validate@5.0.10)(zod@3.25.76)
+      '@walletconnect/core': 2.23.9(patch_hash=cbkqboa3eah6vycuyx2ulwdgxu)(bufferutil@4.1.0)(typescript@5.9.3)(utf-8-validate@5.0.10)(zod@3.25.76)
       '@walletconnect/events': 1.0.1
       '@walletconnect/heartbeat': 1.2.2
       '@walletconnect/jsonrpc-utils': 1.0.8

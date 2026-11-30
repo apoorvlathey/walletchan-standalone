@@ -10,6 +10,8 @@ This directory freezes the remote-session boundary:
   routing, terminal responses, pending-route locking, and queue limits.
 - `reset.test.ts` covers replacement-wallet namespace compatibility and ordered
   SDK/session/pairing teardown.
+- `telemetry.test.ts` runs the installed SDK artifacts in production mode to
+  verify telemetry opt-out, queued analytics cleanup and preserved session data.
 - `csp.test.ts` proves WalletConnect Pay remains fail-closed and that the
   background bundle uses the extension-owned CSP-safe shim.
 

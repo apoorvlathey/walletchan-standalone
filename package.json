@@ -46,7 +46,8 @@
   "packageManager": "pnpm@9.0.0",
   "pnpm": {
     "patchedDependencies": {
-      "@trezor/connect-common@10.0.1": "patches/@trezor__connect-common@10.0.1.patch"
+      "@trezor/connect-common@10.0.1": "patches/@trezor__connect-common@10.0.1.patch",
+      "@walletconnect/core@2.23.9": "patches/@walletconnect__core@2.23.9.patch"
     }
   }
 }

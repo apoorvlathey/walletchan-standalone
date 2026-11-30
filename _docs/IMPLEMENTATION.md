@@ -3125,6 +3125,22 @@ WalletConnect support is a parallel dapp transport for sites that do not list Wa
 
 **Environment:** WalletConnect uses `VITE_WALLETCONNECT_PROJECT_ID` (or `VITE_WC_PROJECT_ID`) when provided, and otherwise falls back to WalletChan's default public WalletConnect project ID. Every extension-owned WalletConnect Core instance explicitly sets `telemetryEnabled: false`; relay traffic required for pairing and active sessions remains functional network activity.
 
+The pinned `@walletconnect/core@2.23.9` package has a tracked pnpm patch in
+`patches/@walletconnect__core@2.23.9.patch`: upstream `EventClient.init()` sends
+Pulse analytics even with telemetry disabled. All three published runtime
+artifacts now return before reading the client ID when disabled, and the
+`sendEvent` boundary independently suppresses analytics with a local empty 204
+response. The existing disabled-telemetry constructor still clears only its
+analytics queue; relay identity, sessions, pairings and namespace selection are
+preserved. No wallet storage migration or additional consent UI is needed.
+
+`tests/walletConnect/telemetry.test.ts` executes the installed ESM and CommonJS
+artifacts in production-mode subprocesses with intercepted fetch. It checks
+INIT and sink opt-out, no client-ID access or queued-event restore, local queue
+cleanup and preserved session/keychain fixtures. An enabled positive control
+ensures the SDK's test-mode INIT bypass cannot hide regressions. Recheck this
+patch and test whenever upgrading WalletConnect Core.
+
 **Supported request behavior:**
 
 - `eth_sendTransaction` uses the same confirmation screens and Bankr/PK/Seed signing paths as injected dapp transactions.
