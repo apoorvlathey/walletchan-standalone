@@ -20,14 +20,23 @@ export function publishRelease({ tag, notes, repository, cwd = process.cwd(), ru
     if (api(`commits/${tag}`, "{sha: .sha}").sha !== commit) throw new Error("Remote release tag differs from built source");
   };
   checkTag();
-  let existing;
-  try {
-    existing = api(`releases/tags/${tag}`);
-  } catch (error) {
-    let status;
-    try { status = JSON.parse(String(error.stdout)).status; } catch { /* Preserve transport errors. */ }
-    if (Number(status) !== 404) throw error;
-  }
+  const findRelease = () => {
+    try {
+      return api(`releases/tags/${tag}`);
+    } catch (error) {
+      let status;
+      try { status = JSON.parse(String(error.stdout)).status; } catch { /* Preserve transport errors. */ }
+      if (Number(status) !== 404) throw error;
+    }
+    // The by-tag endpoint can hide drafts, even from a Contents-write token.
+    const pages = JSON.parse(run("gh", [
+      "api", `repos/${repository}/releases?per_page=100`, "--paginate", "--slurp",
+    ]));
+    const matches = pages.flat().filter((release) => release.tag_name === tag);
+    if (matches.length > 1) throw new Error("Multiple releases match the source tag");
+    return matches[0];
+  };
+  const existing = findRelease();
   if (existing && !existing.draft) {
     throw new Error("Release is already published; verify it instead of rebuilding or replacing its assets");
   }
@@ -52,8 +61,8 @@ export function publishRelease({ tag, notes, repository, cwd = process.cwd(), ru
     gh("release", "edit", tag, "--title", tag, "--notes-file", notes);
   }
   gh("release", "upload", tag, ...names.map((name) => path.join(directory, name)), "--clobber");
-  const draft = api(`releases/tags/${tag}`);
-  if (!draft.draft) throw new Error("Release was published before asset verification");
+  const draft = findRelease();
+  if (!draft?.draft) throw new Error("Release was published before asset verification");
   const actualNames = draft.assets.map((asset) => asset.name).sort();
   if (JSON.stringify(actualNames) !== JSON.stringify([...names].sort())) {
     throw new Error("Draft must contain exactly the Chrome ZIP, Firefox ZIP and SHA256SUMS");
