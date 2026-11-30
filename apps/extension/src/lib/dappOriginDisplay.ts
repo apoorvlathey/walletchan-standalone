@@ -2,7 +2,6 @@ import {
   ensLimoUrl,
   gnsGatewayUrl,
   web3GatewayUrl,
-  googleFaviconUrl,
 } from "@/constants/externalUrls";
 import type { CachedResolve } from "@/chrome/ensBrowsing/cache";
 import {
@@ -100,16 +99,13 @@ function faviconSources(
     hostedOrigin && cachedFavicon && /^https?:\/\//i.test(cachedFavicon)
       ? `${hostedOrigin}${gatewayAssetPath(cachedFavicon)}`
       : null;
-  const fallbackHostname = hostedOrigin
-    ? new URL(hostedOrigin).hostname
-    : site.ensName;
   return {
     faviconSrc:
       trustedCachedFavicon ||
       remoteCachedFavicon ||
       projectedFavicon ||
       (hostedOrigin ? `${hostedOrigin}/favicon.ico` : null),
-    faviconFallbackSrc: googleFaviconUrl(fallbackHostname, 64),
+    faviconFallbackSrc: null,
     browserFaviconPageUrl: rawOrigin,
   };
 }
@@ -153,7 +149,7 @@ export function getDappOriginDisplay(
       isLocalGateway: false,
       isEnsIpfsGateway: hostedEnsName !== null,
       faviconSrc: null,
-      faviconFallbackSrc: googleFaviconUrl(hostname, 64),
+      faviconFallbackSrc: null,
       browserFaviconPageUrl: rawOrigin,
     };
   }
@@ -166,7 +162,7 @@ export function getDappOriginDisplay(
       isLocalGateway: false,
       isEnsIpfsGateway: true,
       faviconSrc: null,
-      faviconFallbackSrc: googleFaviconUrl(hostname, 64),
+      faviconFallbackSrc: null,
       browserFaviconPageUrl: rawOrigin,
     };
   }
@@ -180,7 +176,7 @@ export function getDappOriginDisplay(
       isEnsIpfsGateway: false,
       faviconSrc: null,
       faviconFallbackSrc: null,
-      browserFaviconPageUrl: null,
+      browserFaviconPageUrl: rawOrigin,
     };
   }
   const parsedGateway = parseGatewayHost(hostname, gateway.host);
@@ -194,7 +190,7 @@ export function getDappOriginDisplay(
       isEnsIpfsGateway: false,
       faviconSrc: null,
       faviconFallbackSrc: null,
-      browserFaviconPageUrl: null,
+      browserFaviconPageUrl: rawOrigin,
     };
   }
 

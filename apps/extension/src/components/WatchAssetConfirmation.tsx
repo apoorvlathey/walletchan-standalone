@@ -1,10 +1,10 @@
+import { browserFaviconForHostname } from "@/lib/browserFavicon";
 import { useMemo, useState } from "react";
 import { Button, Spinner } from "@chakra-ui/react";
 
 import type { PendingWatchAssetRequest } from "@/chrome/requests/pendingWatchAssetStorage";
 import { WatchAssetConfirmationScreen } from "@/components/WatchAssetConfirmation/WatchAssetConfirmationScreen";
 import { getChainConfig } from "@/constants/chainConfig";
-import { googleFaviconUrl } from "@/constants/externalUrls";
 import { useDappOriginFormatter } from "@/hooks/useDappOriginDisplay";
 
 interface WatchAssetConfirmationProps {
@@ -30,7 +30,7 @@ export default function WatchAssetConfirmation({
     }
   }, [request.origin]);
   const displayOrigin = formatOrigin(request.origin);
-  const fallbackFavicon = googleFaviconUrl(originHostname);
+  const fallbackFavicon = browserFaviconForHostname(originHostname);
 
   const handleConfirm = async () => {
     setConfirming(true);

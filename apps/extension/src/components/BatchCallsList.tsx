@@ -1,3 +1,4 @@
+import { browserFaviconForHostname } from "@/lib/browserFavicon";
 /**
  * Per-call rendering for ERC-7821 / EIP-7702 atomic batches.
  *
@@ -36,7 +37,6 @@ import { CalldataDigestDisplay } from "@/components/DigestDisplay";
 import { ClearSigningView } from "@/components/ClearSigning/ClearSigningView";
 import { useErc20InlineSummary } from "@/hooks/useErc20InlineSummary";
 import { LabeledAddressPopover } from "@/components/shared/LabeledAddressPopover";
-import { googleFaviconUrl } from "@/constants/externalUrls";
 import { useNetworks } from "@/contexts/NetworksContext";
 import { getNativeAssetMeta } from "@/lib/chains";
 import NativeValueAmount from "@/components/NativeValueAmount";
@@ -345,7 +345,7 @@ export function CallCard({
                   src={originDisplay?.faviconSrc || favicon || undefined}
                   fallbackSrc={
                     originDisplay?.faviconFallbackSrc ||
-                    googleFaviconUrl(originHostname)
+                    browserFaviconForHostname(originHostname)
                   }
                   alt=""
                   boxSize="10px"

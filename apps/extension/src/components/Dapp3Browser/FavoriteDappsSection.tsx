@@ -29,7 +29,6 @@ import { useDappOriginFormatter } from "@/hooks/useDappOriginDisplay";
 import {
   favoriteDappBrowserFaviconPageUrl,
   favoriteDappDisplayUrl,
-  favoriteDappFaviconFallbackUrl,
   favoriteDappFaviconUrl,
 } from "./dapp3BrowserModel";
 
@@ -155,7 +154,7 @@ export default function FavoriteDappsSection({
                   iconFallbackSrc={
                     (browserFaviconPageUrl &&
                       buildBrowserFaviconUrl(browserFaviconPageUrl)) ||
-                    favoriteDappFaviconFallbackUrl(iconBookmark)
+                    undefined
                   }
                   label={bookmark.ensName}
                   title={title}

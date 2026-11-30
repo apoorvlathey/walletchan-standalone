@@ -84,3 +84,13 @@ Dependencies do not point back toward `App.tsx` or page adapters. Pure model
 modules do not import React, Chakra, Chrome APIs, storage, or network clients.
 Behavior-neutral moves preserve props, exports, lazy-loading boundaries,
 message shapes, effect ordering, and private-key/seed-phrase/Bankr behavior.
+
+## Shared image loading
+
+`SafeImage` and `DappSiteIcon` share `hooks/useSafeImageSources.ts` with the
+browser launcher's `Dapp3SiteIcon`. The hook alone sequences primary/fallback
+resolution through the existing sanitized image cache; leaf components own
+their existing letter/empty treatments. `lib/browserFavicon.ts` builds local
+Chromium cache sources. `remoteImagePolicy.ts` blocks legacy public favicon
+lookup URLs before renderer or background fetches. Tests live in
+`tests/avatar/faviconPrivacy.test.ts` and `tests/preview/faviconPrivacy.test.ts`.

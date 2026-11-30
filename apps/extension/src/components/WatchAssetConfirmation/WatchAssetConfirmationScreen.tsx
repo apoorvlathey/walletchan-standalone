@@ -30,8 +30,8 @@ interface WatchAssetConfirmationScreenProps {
   explorerUrl?: string;
   originHostname: string;
   origin: string;
-  originFavicon: string;
-  fallbackFavicon: string;
+  originFavicon?: string;
+  fallbackFavicon?: string;
   requestId: string;
   confirmAction: ReactNode;
   rejectAction: ReactNode;
@@ -86,8 +86,8 @@ function OriginIdentity({
   fallbackFavicon,
 }: {
   hostname: string;
-  favicon: string;
-  fallbackFavicon: string;
+  favicon?: string;
+  fallbackFavicon?: string;
 }) {
   return (
     <HStack spacing={2} minW={0} justify="flex-end">

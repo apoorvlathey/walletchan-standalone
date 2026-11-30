@@ -1,3 +1,4 @@
+import { browserFaviconForHostname } from "@/lib/browserFavicon";
 import {
   Badge,
   Box,
@@ -11,7 +12,6 @@ import type { PendingSignatureRequest } from "@/chrome/requests/pendingSignature
 import type { PendingErc7715PermissionRequest } from "@/chrome/pendingErc7715PermissionStorage";
 import type { PendingBatchTxRequest } from "@/chrome/erc5792Types";
 import { getChainConfig } from "@/constants/chainConfig";
-import { googleFaviconUrl } from "@/constants/externalUrls";
 import ChainIcon from "@/components/ChainIcon";
 import SafeImage from "@/components/SafeImage";
 import {
@@ -40,7 +40,7 @@ function getOriginDisplay(origin: string): string {
 function getFaviconUrl(origin: string, favicon: string | null): string | undefined {
   if (favicon) return favicon;
   const hostname = getOriginHostname(origin);
-  return hostname ? googleFaviconUrl(hostname) : undefined;
+  return hostname ? browserFaviconForHostname(hostname) : undefined;
 }
 
 function getMethodDisplayName(method: string): string {

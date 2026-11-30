@@ -1,3 +1,4 @@
+import { browserFaviconForHostname } from "@/lib/browserFavicon";
 import { useMemo, useState } from "react";
 import {
   addBookmark,
@@ -7,7 +8,6 @@ import {
 } from "@/chrome/ensBrowsing/bookmarks";
 import type { BrowserDappDirectoryResult } from "@/chrome/ensBrowsing/dappDirectorySearch";
 import { MidnightDotPulseLoader } from "@/components/MidnightDotPulseLoader";
-import { googleFaviconUrl } from "@/constants/externalUrls";
 import Dapp3SiteIcon from "./Dapp3SiteIcon";
 import { StarIcon } from "./Dapp3SiteCard";
 import { bookmarkForDirectoryDapp } from "./dapp3BrowserModel";
@@ -151,7 +151,7 @@ export default function DappDirectorySuggestions({
             index={0}
             name={directHost}
             hostname={directHost}
-            logo={googleFaviconUrl(directHost, 64)}
+            logo={browserFaviconForHostname(directHost, 64)}
             source="HTTPS"
             active={activeIndex === 0}
             favorited={favoriteOrigins.has(new URL(directUrl).origin)}
@@ -161,7 +161,7 @@ export default function DappDirectorySuggestions({
               void toggleFavorite({
                 url: directUrl,
                 name: directHost,
-                logo: googleFaviconUrl(directHost, 64),
+                logo: browserFaviconForHostname(directHost, 64),
               })
             }
           />

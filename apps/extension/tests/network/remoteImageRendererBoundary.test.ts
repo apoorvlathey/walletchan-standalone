@@ -89,7 +89,7 @@ test("hostile dapp, WalletConnect, permission, and history images use the safe p
   assert.match(suggestions, /import Dapp3SiteIcon from/);
   assert.match(
     browserIcon,
-    /const safeSrc = useCachedAvatarSrc\(src, "ens-cache-browser-image"\)/,
+    /useSafeImageSources\(src, fallbackSrc, "ens-cache-browser-image"\)/,
   );
   assert.doesNotMatch(browser, /<img[\s\S]{0,160}src=\{faviconSrc\}/);
 });

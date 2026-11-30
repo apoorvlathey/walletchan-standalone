@@ -16,10 +16,6 @@ import {
 export const INERT_IMAGE_SRC =
   "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=";
 
-function isHttpUrl(s: string): boolean {
-  return /^https?:\/\//i.test(s);
-}
-
 /**
  * Returns an image src for the given avatar URL, substituting a cached data
  * URL when one is available (loads instantly on reopen, no network request).
@@ -30,66 +26,61 @@ function isHttpUrl(s: string): boolean {
  * background re-encoded via createImageBitmap + OffscreenCanvas, so SVG/
  * polyglot payloads from a malicious avatar host can't reach the DOM.
  */
+type CachedImage = {
+  url: string | null | undefined;
+  src: string | null | undefined;
+  status: "idle" | "loading" | "loaded" | "error";
+};
+
+function initialImage(url: string | null | undefined): CachedImage {
+  if (!url) return { url, src: url, status: "idle" };
+  const local = sanitizeTrustedRendererImageSrc(url);
+  if (local) return { url, src: local, status: "loaded" };
+  if (isAllowedRemoteImageUrl(url)) {
+    const cached = getCachedAvatarDataUrlSync(url);
+    return { url, src: cached || INERT_IMAGE_SRC, status: cached ? "loaded" : "loading" };
+  }
+  return { url, src: INERT_IMAGE_SRC, status: "error" };
+}
+
+/** Exposes completion so fallbacks never race the primary image request. */
+export function useCachedAvatarImage(
+  url: string | null | undefined,
+  fetchMessageType: AvatarFetchMessageType = "cacheAvatarImage",
+): CachedImage {
+  const [resolved, setResolved] = useState(() => initialImage(url));
+  useEffect(() => {
+    const initial = initialImage(url);
+    setResolved(initial);
+    if (!url || !isAllowedRemoteImageUrl(url)) return;
+    let cancelled = false;
+    const apply = (src: string | null) => {
+      if (!cancelled) setResolved({ url, src: src || INERT_IMAGE_SRC, status: src ? "loaded" : "error" });
+    };
+    const unsubscribe = subscribeAvatarCache(() => {
+      const cached = getCachedAvatarDataUrlSync(url);
+      if (cached) apply(cached);
+    });
+    void (async () => {
+      try {
+        const cached = await getCachedAvatarDataUrl(url);
+        if (cancelled) return;
+        apply(cached || await requestAvatarImageFetch(url, fetchMessageType));
+      } catch {
+        apply(null);
+      }
+    })();
+    return () => { cancelled = true; unsubscribe(); };
+  }, [fetchMessageType, url]);
+  // Never paint the previous site's image while a new source's effect starts.
+  return resolved.url === url ? resolved : initialImage(url);
+}
+
 export function useCachedAvatarSrc(
   url: string | null | undefined,
   fetchMessageType: AvatarFetchMessageType = "cacheAvatarImage",
 ): string | null | undefined {
-  const [resolved, setResolved] = useState<string | null | undefined>(() => {
-    if (!url) return url;
-    if (isAllowedRemoteImageUrl(url)) {
-      return getCachedAvatarDataUrlSync(url) || INERT_IMAGE_SRC;
-    }
-    return sanitizeTrustedRendererImageSrc(url) || INERT_IMAGE_SRC;
-  });
-
-  useEffect(() => {
-    if (!url) {
-      setResolved(url);
-      return;
-    }
-    // Only public HTTPS URLs can be fetched. Never let a metadata-controlled
-    // image source issue a renderer request to localhost/private networks.
-    if (!isHttpUrl(url)) {
-      setResolved(sanitizeTrustedRendererImageSrc(url) || INERT_IMAGE_SRC);
-      return;
-    }
-    if (!isAllowedRemoteImageUrl(url)) {
-      setResolved(INERT_IMAGE_SRC);
-      return;
-    }
-
-    let cancelled = false;
-    const applyCached = () => {
-      const cached = getCachedAvatarDataUrlSync(url);
-      if (cached) setResolved(cached);
-      return cached;
-    };
-    const unsubscribe = subscribeAvatarCache(() => {
-      if (!cancelled) applyCached();
-    });
-
-    // Remote bytes are shown only after background decoding + rasterization.
-    setResolved(applyCached() || INERT_IMAGE_SRC);
-
-    (async () => {
-      const cached = await getCachedAvatarDataUrl(url);
-      if (cancelled) return;
-      if (cached) {
-        setResolved(cached);
-        return;
-      }
-      const fetched = await requestAvatarImageFetch(url, fetchMessageType);
-      if (cancelled) return;
-      if (fetched) setResolved(fetched);
-    })();
-
-    return () => {
-      cancelled = true;
-      unsubscribe();
-    };
-  }, [fetchMessageType, url]);
-
-  return resolved;
+  return useCachedAvatarImage(url, fetchMessageType).src;
 }
 
 /**

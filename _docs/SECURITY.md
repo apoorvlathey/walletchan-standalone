@@ -922,10 +922,10 @@ display names to 64 characters before storage. An optional exact-boolean
 ability to receive reviewed view-only transactions through
 `eth_sendTransaction`; malformed/truthy non-booleans decode disabled. Released string-array records
 remain read-compatible and are converted to `{ url, name? }` objects only on a
-later successful save. Provider favicon lookup is derived only for public
-domain RPCs; private, loopback, literal-IP, and reserved hostnames are never
-sent to the external favicon service, and returned bytes cross the existing
-background rasterization/cache boundary before renderer display.
+later successful save. Provider icons use Chromium's local favicon cache for
+an already-filtered public provider hostname or an existing letter fallback.
+RPC paths, query strings, credentials and endpoint details are never sent to
+an external favicon service.
 Selecting a saved endpoint does not bypass chain-ID probing. Built-in-chain
 selection/add/edit/remove actions promote the chosen endpoint immediately only
 after the renderer probe and existing service-worker `updateNetwork` validation
@@ -1242,16 +1242,17 @@ and hosted-gateway navigation goes through the authorized
 actions, and closed-shadow rendering remain separate audit modules under
 `ensBrowsing/banner/`. The banner does not fetch or evaluate page content.
 The browser launcher never assigns raw local-gateway SVG favicon metadata to
-the renderer. For resolver-backed favorites it first accepts only Chrome's
-same-extension `/_favicon/` URL at fixed size 64 for an exact
-HTTP IPFS/IPNS subdomain-gateway page, `https://*.eth.limo`,
-`https://*.eth.link`, `https://*.wei.limo`, `https://*.wei.domains`, `https://*.gwei.domains`, or `https://*.w3eth.io` page;
-apexes, non-gateway host shapes, credentials, unsafe ports, and hosted-gateway
-lookalikes remain rejected. Custom Kubo hosts and ports are supported because
-the display projection constructs this URL only after matching the actual page
-against the normalized user setting. Chrome owns the processed icon bytes
-already displayed in the tab; WalletChan neither fetches that local page nor
-receives its SVG/document source.
+the renderer. Chromium's same-extension `/_favicon/` resource at fixed size 64
+accepts only bounded, credential-free HTTP(S) page URLs. This reads Chrome's
+processed local favicon cache, including ordinary dapps and gateway pages;
+it does not fetch those pages or query Google's public favicon service.
+The extension origin, exact resource path, query-key count and fixed size are
+validated before DOM assignment. Other extension IDs, non-HTTP(S) page schemes
+and unsafe inline markup remain rejected. Unsupported browsers use local
+placeholders. Existing persisted Google favicon URLs and redirects to those
+lookup endpoints are rejected by the shared renderer/background image policy
+before any fetch. Primary and fallback images load sequentially, so a valid
+primary does not trigger a fallback request. No storage keys or shapes change.
 Otherwise WalletChan projects only the captured
 asset path onto the known public eth.limo, gwei.domains, or w3eth.io origin,
 after which the normal public-HTTPS validation and raster decode/re-encode
@@ -1736,7 +1737,7 @@ secrets cannot survive wallet replacement.
 | Setting                    | Value                                                        | Security Note                                                                  |
 | -------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------ |
 | `manifest_version`         | 3                                                            | MV3 enforces CSP, no `eval()`, no remote code                                  |
-| `permissions`              | `activeTab`, `alarms`, `favicon`, `storage`, `sidePanel`, `notifications`, `offscreen`, `tabs`, `declarativeNetRequestWithHostAccess`, `unlimitedStorage` | No `webRequest`, no `debugger`, and no `scripting`; `alarms` wakes scheduled public reputation refreshes, pending Shield compliance refreshes and Safe synchronization only for bounded lifecycle work. Chromium offscreen documents isolate Ledger WebHID and the bounded packaged privacy proof worker; Firefox omits unsupported offscreen use. `favicon` reads Chrome's processed icon for exact local IPFS/IPNS and approved ENS/GNS/onchain gateway pages; `unlimitedStorage` protects wallet-critical writes from optional cache growth. |
+| `permissions`              | `activeTab`, `alarms`, `favicon`, `storage`, `sidePanel`, `notifications`, `offscreen`, `tabs`, `declarativeNetRequestWithHostAccess`, `unlimitedStorage` | No `webRequest`, no `debugger`, and no `scripting`; `alarms` wakes scheduled public reputation refreshes, pending Shield compliance refreshes and Safe synchronization only for bounded lifecycle work. Chromium offscreen documents isolate Ledger WebHID and the bounded packaged privacy proof worker; Firefox omits unsupported offscreen use. `favicon` reads Chrome's processed local icon cache for HTTP(S) dapp, gateway and provider pages; `unlimitedStorage` protects wallet-critical writes from optional cache growth. |
 | `host_permissions`         | `https://*/*`, `http://*/*`                                  | Broad, needed for content-script coverage and configured RPCs; egress is method/URL/origin/redirect/timeout/size/concurrency bounded |
 | `content_scripts.matches`  | Wallet provider on all URLs | Wallet must inject on all pages for dapp detection. Trezor Connect 10 has no WalletChan content-script relay. |
 | `externally_connectable`   | `https://suite.trezor.io/*` | Only the patched Connect 10 reply channel accepts external messages; it requires the active top-level Suite approval tab and grants no WalletChan UI/provider authority                           |

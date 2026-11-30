@@ -10,7 +10,6 @@ import type { PendingWatchAssetRequest } from "@/chrome/requests/pendingWatchAss
 import type { PendingAddChainRequest } from "@/chrome/requests/pendingAddChainStorage";
 import type { CustomToken } from "@/chrome/customTokenStorage";
 import type { HiddenPortfolioToken } from "@/chrome/portfolio/hiddenTokens";
-import { googleFaviconUrl } from "@/constants/externalUrls";
 import {
   ERC7710_EMPTY_CAVEAT_ARGS,
   METAMASK_DELEGATOR_V1_3_CAVEAT_ENFORCERS,
@@ -414,7 +413,7 @@ export function createPreviewBatchScenario(
       defillamaUsdc: previewBaseUsdc,
       weth: previewWeth,
       approveData,
-      defillamaFavicon: googleFaviconUrl("swap.defillama.com", 64),
+      defillamaFavicon: PREVIEW_ASSETS.dapps.aave,
       defillamaSwapData: createDefillamaSwapData(wallet.address, previewSpender, previewBaseUsdc),
     },
   );

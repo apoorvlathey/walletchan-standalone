@@ -1,3 +1,4 @@
+import { browserFaviconForHostname } from "@/lib/browserFavicon";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { CloseIcon, ExternalLinkIcon } from "@chakra-ui/icons";
 import {
@@ -10,7 +11,6 @@ import {
 } from "@chakra-ui/react";
 import type { DappPermission } from "@/chrome/requests/dappPermissionStorage";
 import DappSiteIcon from "@/components/DappSiteIcon";
-import { googleFaviconUrl } from "@/constants/externalUrls";
 import { useDappOriginFormatter } from "@/hooks/useDappOriginDisplay";
 import {
   AppHeader,
@@ -159,7 +159,7 @@ export default function ConnectedDappsView({ onBack }: ConnectedDappsViewProps) 
                         src={
                           displayOrigin.faviconSrc ||
                           permission.favicon ||
-                          googleFaviconUrl(permission.hostname, 64)
+                          browserFaviconForHostname(permission.hostname, 64)
                         }
                         fallbackSrc={displayOrigin.faviconFallbackSrc}
                         label={displayOrigin.label}

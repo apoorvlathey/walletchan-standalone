@@ -1,8 +1,8 @@
+import { browserFaviconForHostname } from "@/lib/browserFavicon";
 import { ExternalLinkIcon } from "@chakra-ui/icons";
 import { Box, HStack, Image, Text, VStack } from "@chakra-ui/react";
 import type { ReactNode } from "react";
 import SafeImage from "@/components/SafeImage";
-import { googleFaviconUrl } from "@/constants/externalUrls";
 import { useDappOriginFormatter } from "@/hooks/useDappOriginDisplay";
 import { useIconChipFg } from "@/theme";
 
@@ -37,7 +37,7 @@ export function RequestIdentity({
   const displayFavicon = displayOrigin.faviconSrc || favicon;
   const displayFaviconFallback =
     displayOrigin.faviconFallbackSrc ||
-    (originHostname ? googleFaviconUrl(originHostname) : undefined);
+    (originHostname ? browserFaviconForHostname(originHostname) : undefined);
   const displayInitials = displayOrigin.resolvedName
     ? displayLabel
         .split(/[.\s-]+/u)
