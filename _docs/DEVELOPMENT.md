@@ -45,6 +45,22 @@ and ERC-20 reads, and reload persistence. Synthetic captures and screenshots
 are written to `/tmp/walletchan-onboarding-rpc-qa` by default; override with
 `ONBOARDING_RPC_QA_OUTPUT`.
 
+### ERC-7828 Send browser check
+
+After building the extension, run:
+
+```bash
+pnpm --filter @walletchan/extension exec tsx scripts/erc7828-runtime-qa.ts
+```
+
+Requires Anvil and Playwright Chromium. Uses disposable Ethereum/Base nodes,
+a recording ENS fixture and a temporary browser profile with external traffic
+blocked. Checks chain-qualified Send, explicit network switching, checksum and
+unsupported-network errors, stale responses, cleared amount state and the
+pinned transaction-review payload. It rejects the review without signing or
+broadcasting. Screenshots/captures default to `/tmp/walletchan-erc7828-qa`;
+set `ERC7828_QA_OUTPUT` to choose another artifact directory.
+
 ## Agent instructions
 
 `AGENTS.md` is the shared repository instruction file; do not maintain a
