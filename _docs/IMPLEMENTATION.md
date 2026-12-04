@@ -4374,6 +4374,12 @@ Zerion `/v1/chains/` endpoint plus static fallbacks for known slugs; positions
 that cannot be represented as a numeric EVM `chainId` are skipped because the
 public `PortfolioResponse` contract uses numeric chain IDs.
 
+The Alchemy fallback follows every `data.pageKey` before normalizing balances
+and computing totals, keeping the same network selection and cache policy on
+all pages (including after a free-tier retry). Repeated cursors, failed later
+pages, or more than 200 pages / 20,000 raw entries fail the provider instead of
+publishing an incomplete portfolio as complete.
+
 The website sorts provider wallet tokens by value and returns at most 1,000
 tokens, 100 DeFi positions, and 50 assets/rewards per position. The complete
 provider total and omitted token value remain in the response, so limiting dust

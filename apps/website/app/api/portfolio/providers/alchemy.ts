@@ -35,9 +35,12 @@ interface AlchemyToken {
 interface AlchemyTokensResponse {
   data: {
     tokens: AlchemyToken[];
-    pageKey?: string;
+    pageKey?: string | null;
   };
 }
+
+const MAX_ALCHEMY_PAGES = 200;
+const MAX_ALCHEMY_TOKEN_ENTRIES = 20_000;
 
 const NETWORK_TO_CHAIN_ID: Record<string, number> = Object.fromEntries(
   PORTFOLIO_CHAINS.filter((c) => c.alchemyNetwork).map((c) => [
@@ -62,7 +65,7 @@ export const alchemyProvider: PortfolioProvider = {
       .filter((c): c is ChainSupport => !!c && !!c.alchemyNetwork);
     const networks = supported.map((c) => c.alchemyNetwork!);
 
-    const callAlchemy = async (nets: string[]) => {
+    const callAlchemy = async (nets: string[], pageKey?: string) => {
       const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -72,6 +75,7 @@ export const alchemyProvider: PortfolioProvider = {
           withPrices: true,
           includeNativeTokens: true,
           includeErc20Tokens: true,
+          ...(pageKey ? { pageKey } : {}),
         }),
         ...(options?.forceRefresh
           ? { cache: "no-store" as const }
@@ -81,6 +85,7 @@ export const alchemyProvider: PortfolioProvider = {
       return (await res.json()) as AlchemyTokensResponse;
     };
 
+    let activeNetworks = networks;
     let data: AlchemyTokensResponse;
     try {
       data = await callAlchemy(networks);
@@ -93,11 +98,36 @@ export const alchemyProvider: PortfolioProvider = {
         .map((c) => c.alchemyNetwork!);
       if (freeOnly.length === networks.length) throw err;
       console.warn("[portfolio:alchemy] retry without paid-tier chains:", err);
-      data = await callAlchemy(freeOnly);
+      activeNetworks = freeOnly;
+      data = await callAlchemy(activeNetworks);
+    }
+
+    // Alchemy includes zero-balance and unpriced entries in its pages. Never
+    // treat the first page as the complete portfolio or discard later assets.
+    const entries: AlchemyToken[] = [];
+    const seenPageKeys = new Set<string>();
+    for (let page = 1; ; page += 1) {
+      if (!Array.isArray(data.data?.tokens)) {
+        throw new Error("Alchemy returned invalid token data");
+      }
+      if (entries.length + data.data.tokens.length > MAX_ALCHEMY_TOKEN_ENTRIES) {
+        throw new Error("Alchemy token pagination exceeded entry limit");
+      }
+      entries.push(...data.data.tokens);
+      const pageKey = data.data.pageKey;
+      if (pageKey == null || pageKey === "") break;
+      if (typeof pageKey !== "string" || seenPageKeys.has(pageKey)) {
+        throw new Error("Alchemy returned an invalid or repeated page key");
+      }
+      if (page >= MAX_ALCHEMY_PAGES) {
+        throw new Error("Alchemy token pagination exceeded page limit");
+      }
+      seenPageKeys.add(pageKey);
+      data = await callAlchemy(activeNetworks, pageKey);
     }
 
     const tokens: PortfolioToken[] = [];
-    for (const t of data.data?.tokens || []) {
+    for (const t of entries) {
       const chainId = NETWORK_TO_CHAIN_ID[t.network];
       if (!chainId) continue;
       const meta = t.tokenMetadata;
