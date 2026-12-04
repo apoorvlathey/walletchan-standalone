@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { resolveMetaMaskTokenIcon } from "./metamaskTokenIcon";
+import { getTokenListData } from "./tokenListData";
 import { PLATFORM_IDS } from "./platformIds";
 
 /**
@@ -7,34 +8,6 @@ import { PLATFORM_IDS } from "./platformIds";
  * chains that 0x supports even when they are not built-in wallet networks.
  */
 const SUPPORTED_CHAIN_IDS = new Set(Object.keys(PLATFORM_IDS).map(Number));
-
-/** In-memory cache: chainId → { data, fetchedAt } */
-const cache = new Map<
-  number,
-  { data: TokenListResponse; fetchedAt: number }
->();
-const CACHE_TTL = 60 * 60 * 1000; // 1 hour
-
-interface CoinGeckoToken {
-  chainId: number;
-  address: string;
-  name: string;
-  symbol: string;
-  decimals: number;
-  logoURI: string;
-}
-
-interface TokenListResponse {
-  tokens: Array<{
-    address: string;
-    name: string;
-    symbol: string;
-    decimals: number;
-    logoURI: string;
-  }>;
-  chainId: number;
-  updatedAt: string;
-}
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
@@ -83,58 +56,13 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  // Check cache
-  const cached = cache.get(chainId);
-  if (cached && Date.now() - cached.fetchedAt < CACHE_TTL) {
-    return NextResponse.json(cached.data, {
-      headers: { "Cache-Control": "public, max-age=3600" },
-    });
-  }
-
-  const platformId = PLATFORM_IDS[chainId];
-
   try {
-    const response = await fetch(
-      `https://tokens.coingecko.com/${platformId}/all.json`,
-      { signal: AbortSignal.timeout(15_000) },
-    );
-
-    if (!response.ok) {
-      return NextResponse.json(
-        { error: `CoinGecko API error: ${response.status}` },
-        { status: 502 },
-      );
-    }
-
-    const raw = await response.json();
-    const tokens: CoinGeckoToken[] = raw.tokens ?? [];
-
-    const data: TokenListResponse = {
-      tokens: tokens.map((t) => ({
-        address: t.address,
-        name: t.name,
-        symbol: t.symbol,
-        decimals: t.decimals,
-        logoURI: t.logoURI,
-      })),
-      chainId,
-      updatedAt: new Date().toISOString(),
-    };
-
-    // Update cache
-    cache.set(chainId, { data, fetchedAt: Date.now() });
-
+    const { data, stale } = await getTokenListData(chainId);
     return NextResponse.json(data, {
-      headers: { "Cache-Control": "public, max-age=3600" },
+      headers: { "Cache-Control": stale ? "public, max-age=300" : "public, max-age=3600" },
     });
   } catch (error) {
     console.error("Token list fetch error:", error);
-    // Return stale cache if available
-    if (cached) {
-      return NextResponse.json(cached.data, {
-        headers: { "Cache-Control": "public, max-age=300" },
-      });
-    }
     return NextResponse.json(
       { error: "Failed to fetch token list" },
       { status: 502 },

@@ -3,6 +3,7 @@ import { SUPPORTED_CHAIN_IDS } from "./chains";
 import { alchemyProvider } from "./providers/alchemy";
 import { duneSimProvider } from "./providers/dune";
 import { zerionProvider } from "./providers/zerion";
+import { fillPortfolioLogos } from "./logoFallback";
 import { boundPortfolioResponse } from "./responsePolicy";
 // Octav is intentionally not in the active chain — re-enable by importing and
 // adding `octavProvider` to PROVIDERS below. See ./providers/octav.ts.
@@ -137,6 +138,13 @@ export async function GET(request: NextRequest) {
         ? requestedTokenLimit
         : undefined,
     );
+
+    await fillPortfolioLogos([
+      ...bounded.tokens,
+      ...bounded.defiPositions.flatMap((position) => [
+        ...position.assets, ...(position.borrowAssets ?? []), ...position.rewardAssets,
+      ]),
+    ]);
 
     const result: PortfolioResponse = {
       ...bounded,

@@ -4380,6 +4380,16 @@ all pages (including after a free-tier retry). Repeated cursors, failed later
 pages, or more than 200 pages / 20,000 raw entries fail the provider instead of
 publishing an incomplete portfolio as complete.
 
+After response bounding, the website fills missing wallet/DeFi asset logos from
+chain-and-contract-matched CoinGecko token lists shared with the swap token-list
+route. Built-in native assets use absolute hosted native-asset icon URLs (ETH
+on Base uses the Ethereum icon). Existing provider logos and explicit overrides
+win. Lists are cached for an hour, concurrent reads are deduplicated, stale
+lists survive refresh failures, and cold requests time out after five seconds.
+Logo lookup failures do not affect balances or totals; summary-only responses
+skip logo enrichment. This gives external consumers the same basic token-list
+fallback without requiring extension-local metadata resolution.
+
 The website sorts provider wallet tokens by value and returns at most 1,000
 tokens, 100 DeFi positions, and 50 assets/rewards per position. The complete
 provider total and omitted token value remain in the response, so limiting dust
