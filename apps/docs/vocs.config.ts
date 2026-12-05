@@ -130,6 +130,7 @@ export default defineConfig({
         { text: "Biometric unlock", link: "/security/biometric-unlock" },
         { text: "Agent password", link: "/security/agent-password" },
         { text: "Backups & secret recovery", link: "/security/backups" },
+        { text: "Security disclosure policy", link: "/security/disclosure" },
       ],
     },
     {

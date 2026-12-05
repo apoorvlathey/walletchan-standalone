@@ -1,0 +1,6 @@
+Contact: mailto:hello@walletchan.com
+Contact: https://x.com/apoorveth
+Expires: 2027-12-01T00:00:00Z
+Preferred-Languages: en
+Policy: https://docs.walletchan.com/security/disclosure
+Canonical: https://walletchan.com/.well-known/security.txt

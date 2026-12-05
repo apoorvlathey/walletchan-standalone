@@ -35,6 +35,7 @@ type Page =
   | { path: '/security/agent-password'; render: 'static' }
   | { path: '/security/backups'; render: 'static' }
   | { path: '/security/biometric-unlock'; render: 'static' }
+  | { path: '/security/disclosure'; render: 'static' }
   | { path: '/security/overview'; render: 'static' }
   | { path: '/security/passwords'; render: 'static' }
   | { path: '/settings/all-settings'; render: 'static' }
